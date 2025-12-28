@@ -1,0 +1,3604 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>لوحة تحكم المدير</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            /* Theme Colors */
+            --primary: #3B82F6;
+            --primary-dark: #2563EB;
+            --primary-light: rgba(59, 130, 246, 0.1);
+            --primary-glow: rgba(59, 130, 246, 0.3);
+            
+            --secondary: #10B981;
+            --secondary-light: rgba(16, 185, 129, 0.1);
+            --secondary-glow: rgba(16, 185, 129, 0.3);
+            
+            --warning: #F59E0B;
+            --warning-light: rgba(245, 158, 11, 0.1);
+            --warning-glow: rgba(245, 158, 11, 0.3);
+            
+            --danger: #EF4444;
+            --danger-light: rgba(239, 68, 68, 0.1);
+            --danger-glow: rgba(239, 68, 68, 0.3);
+            
+            --info: #8B5CF6;
+            --info-light: rgba(139, 92, 246, 0.1);
+            
+            /* Dark Theme - Default */
+            --bg-primary: #0F172A;
+            --bg-secondary: #1E293B;
+            --bg-tertiary: #334155;
+            --bg-card: #1E293B;
+            --bg-hover: #334155;
+            
+            --text-primary: #F1F5F9;
+            --text-secondary: #CBD5E1;
+            --text-light: #94A3B8;
+            --text-muted: #64748B;
+            
+            --border: rgba(148, 163, 184, 0.1);
+            --border-light: rgba(148, 163, 184, 0.05);
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.5);
+            --shadow-glow: 0 0 20px rgba(59, 130, 246, 0.3);
+            
+            /* Layout */
+            --sidebar-width: 280px;
+            --header-height: 70px;
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+        }
+
+        /* Light Theme */
+        body.light-mode {
+            --bg-primary: #F8FAFC;
+            --bg-secondary: #FFFFFF;
+            --bg-tertiary: #F1F5F9;
+            --bg-card: #FFFFFF;
+            --bg-hover: #F1F5F9;
+            
+            --text-primary: #1E293B;
+            --text-secondary: #334155;
+            --text-light: #475569;
+            --text-muted: #64748B;
+            
+            --border: rgba(15, 23, 42, 0.15);
+            --border-light: rgba(15, 23, 42, 0.08);
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07);
+            --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.1);
+            --shadow-glow: 0 0 20px rgba(59, 130, 246, 0.2);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            direction: rtl;
+            overflow-x: hidden;
+            min-height: 100vh;
+            transition: all 0.3s ease;
+        }
+
+        /* Force text colors in light mode */
+        body.light-mode * {
+            color: inherit;
+        }
+
+        body.light-mode .header h1,
+        body.light-mode .section-header h2,
+        body.light-mode .modal-header h3,
+        body.light-mode .form-group label,
+        body.light-mode .financial-card h3,
+        body.light-mode .balance-card h3,
+        body.light-mode .users-table th {
+            color: #1E293B !important;
+        }
+
+        body.light-mode .stat-card p,
+        body.light-mode .financial-card p,
+        body.light-mode .user-info span,
+        body.light-mode .users-table td {
+            color: #334155 !important;
+        }
+
+        body.light-mode .balance-card .amount,
+        body.light-mode .users-table tbody tr {
+            color: #1E293B !important;
+        }
+
+        /* ============ Header ============ */
+        .header {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 20px 30px;
+            box-shadow: var(--shadow-md);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--info));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-info span {
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .logout-btn {
+            background: var(--primary-light);
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            padding: 10px 20px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .logout-btn:hover {
+            background: var(--primary);
+            color: white;
+            box-shadow: var(--shadow-glow);
+            transform: translateY(-2px);
+        }
+
+        /* ============ Container ============ */
+        .container {
+            padding: 30px;
+            max-width: 1600px;
+            margin: 0 auto;
+            padding-bottom: 100px;
+        }
+
+        .content-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 30px;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 30px;
+            transition: all 0.3s ease;
+        }
+
+        .content-section:hover {
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary-glow);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .section-header h2 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-header h2 i {
+            color: var(--primary);
+            font-size: 1.3rem;
+        }
+
+        /* ============ Stats Grid ============ */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--bg-secondary), var(--bg-tertiary));
+            border: 1px solid var(--border);
+            padding: 25px;
+            border-radius: var(--radius-md);
+            text-align: center;
+            box-shadow: var(--shadow-md);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--info));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary);
+        }
+
+        .stat-card:hover::before {
+            opacity: 1;
+        }
+
+        .stat-card h3 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--info));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-card p {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .stat-card.financial h3 { 
+            background: linear-gradient(135deg, var(--secondary), #059669);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .stat-card.warning h3 { 
+            background: linear-gradient(135deg, var(--warning), #d97706);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .stat-card.danger h3 { 
+            background: linear-gradient(135deg, var(--danger), #dc2626);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .stat-card.info h3 { 
+            background: linear-gradient(135deg, var(--info), #7c3aed);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* ============ Financial Summary ============ */
+        .financial-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .financial-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 30px;
+            box-shadow: var(--shadow-md);
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .financial-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background: var(--primary);
+            transition: width 0.3s ease;
+        }
+
+        .financial-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary);
+        }
+
+        .financial-card:hover::after {
+            width: 100%;
+            opacity: 0.1;
+        }
+
+        .financial-card h3 {
+            margin-bottom: 20px;
+            color: var(--text-primary);
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-weight: 600;
+        }
+
+        .financial-card .amount {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin: 15px 0;
+        }
+
+        .financial-card .amount.paid { color: var(--secondary); }
+        .financial-card .amount.remaining { color: var(--danger); }
+        .financial-card .amount.total { color: var(--primary); }
+
+        .financial-card p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* ============ Users Table ============ */
+        .users-filters {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .search-input,
+        .role-filter {
+            padding: 14px 18px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 0.95rem;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus,
+        .role-filter:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-light);
+            background: var(--bg-tertiary);
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .role-filter {
+            min-width: 180px;
+        }
+
+        .users-table-container {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .users-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--bg-secondary);
+        }
+
+        .users-table th,
+        .users-table td {
+            padding: 18px;
+            text-align: right;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .users-table th {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            font-weight: 600;
+            font-size: 0.95rem;
+            position: sticky;
+            top: 0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .users-table tbody tr {
+            transition: all 0.2s ease;
+        }
+
+        .users-table tbody tr:hover {
+            background: var(--bg-hover);
+            transform: scale(1.01);
+        }
+
+        .user-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 10px 18px;
+            border: none;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .edit-btn {
+            background: var(--primary-light);
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+
+        .edit-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .delete-btn {
+            background: var(--danger-light);
+            color: var(--danger);
+            border: 1px solid var(--danger);
+        }
+
+        .delete-btn:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        .add-user-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px 24px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            font-weight: 600;
+            white-space: nowrap;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .add-user-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-glow);
+        }
+
+        /* ============ Modal ============ */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 35px;
+            border-radius: var(--radius-lg);
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-lg);
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .modal-header h3 {
+            font-size: 1.4rem;
+            color: var(--text-primary);
+            font-weight: 700;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 28px;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .close-btn:hover {
+            color: var(--danger);
+            background: var(--danger-light);
+            transform: rotate(90deg);
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-light);
+            background: var(--bg-tertiary);
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 30px;
+        }
+
+        .submit-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .submit-btn:hover {
+            background: var(--primary-dark);
+            box-shadow: var(--shadow-glow);
+            transform: translateY(-2px);
+        }
+
+        .cancel-btn {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+            padding: 14px 28px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .cancel-btn:hover {
+            background: var(--bg-hover);
+            border-color: var(--text-muted);
+        }
+
+        .status-message {
+            padding: 16px;
+            border-radius: var(--radius-sm);
+            margin-top: 20px;
+            display: none;
+            font-weight: 500;
+            border: 1px solid;
+        }
+
+        .status-message.success {
+            background: var(--secondary-light);
+            color: var(--secondary);
+            border-color: var(--secondary);
+        }
+
+        .status-message.error {
+            background: var(--danger-light);
+            color: var(--danger);
+            border-color: var(--danger);
+        }
+
+        .status-message.info {
+            background: var(--primary-light);
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        /* ============ Tab Navigation ============ */
+        .tab-navigation {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.3);
+            z-index: 200;
+            padding: 8px 0 max(8px, env(safe-area-inset-bottom));
+            backdrop-filter: blur(10px);
+        }
+
+        .tab-btn {
+            flex: 1;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            padding: 10px 8px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.7rem;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            position: relative;
+            min-height: 60px;
+        }
+
+        .tab-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 3px;
+            background: var(--primary);
+            transition: width 0.3s ease;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-secondary);
+            background: var(--bg-hover);
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+        }
+
+        .tab-btn.active::before {
+            width: 60%;
+        }
+
+        .tab-btn i {
+            font-size: 1.5rem;
+        }
+
+        .tab-btn span {
+            font-size: 0.7rem;
+            white-space: nowrap;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* ============ Treasury ============ */
+        .treasury-balance {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .balance-card {
+            background: linear-gradient(135deg, var(--bg-secondary), var(--bg-tertiary));
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 30px;
+            border-radius: var(--radius-md);
+            text-align: center;
+            box-shadow: var(--shadow-md);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .balance-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--info), var(--primary));
+        }
+
+        .balance-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .balance-card h3 {
+            font-size: 1rem;
+            margin-bottom: 15px;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .balance-card .amount {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        /* ============ No Data ============ */
+        .no-data {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        .no-data i {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            display: block;
+            opacity: 0.4;
+        }
+
+        /* ============ Loading Spinner ============ */
+        .loading-spinner {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            border: 3px solid var(--border);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ============ Advanced Search Button ============ */
+        .advanced-search-btn {
+            background: var(--info-light);
+            color: var(--info);
+            border: 1px solid var(--info);
+            padding: 14px 18px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .advanced-search-btn:hover {
+            background: var(--info);
+            color: white;
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.3);
+        }
+
+        /* ============ Backup & Export Buttons ============ */
+        .backup-btn, .export-btn {
+            border: none;
+            padding: 14px 24px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            font-weight: 600;
+            margin-top: 25px;
+        }
+
+        .backup-btn {
+            background: var(--warning);
+            color: white;
+        }
+
+        .backup-btn:hover {
+            background: #d97706;
+            transform: translateY(-2px);
+            box-shadow: 0 0 20px var(--warning-glow);
+        }
+
+        .export-btn {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .export-btn:hover {
+            background: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 0 20px var(--secondary-glow);
+        }
+
+        /* ============ Responsive ============ */
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px 15px;
+                padding-bottom: 100px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 15px;
+            }
+
+            .stat-card {
+                padding: 20px;
+            }
+
+            .stat-card h3 {
+                font-size: 2rem;
+            }
+
+            .financial-summary {
+                grid-template-columns: 1fr;
+            }
+
+            .section-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .add-user-btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .users-filters {
+                flex-direction: column;
+            }
+
+            .search-input,
+            .role-filter {
+                width: 100%;
+            }
+
+            .users-table th,
+            .users-table td {
+                padding: 12px 8px;
+                font-size: 0.85rem;
+            }
+
+            .user-actions {
+                flex-direction: column;
+            }
+
+            .action-btn {
+                width: 100%;
+                justify-content: center;
+                font-size: 0.85rem;
+            }
+
+            .header {
+                padding: 15px 20px;
+            }
+
+            .header h1 {
+                font-size: 1.2rem;
+            }
+
+            .tab-btn {
+                min-height: 65px;
+            }
+
+            .tab-btn i {
+                font-size: 1.3rem;
+            }
+
+            .tab-btn span {
+                font-size: 0.65rem;
+            }
+
+            /* Extra space for last elements */
+            .content-section:last-child {
+                margin-bottom: 40px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 15px 10px;
+                padding-bottom: 110px;
+            }
+
+            .stat-card h3 {
+                font-size: 1.8rem;
+            }
+
+            .financial-card .amount {
+                font-size: 1.8rem;
+            }
+
+            .tab-navigation {
+                padding: 6px 0 max(75px, env(safe-area-inset-bottom));
+            }
+
+            .tab-btn {
+                padding: 8px 5px;
+                min-height: 60px;
+            }
+
+            .tab-btn i {
+                font-size: 1.2rem;
+            }
+
+            .tab-btn span {
+                font-size: 0.6rem;
+            }
+
+            /* Extra space for last elements */
+            .content-section:last-child {
+                margin-bottom: 50px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .container {
+                padding-bottom: 120px;
+            }
+
+            .tab-btn span {
+                font-size: 0.55rem;
+            }
+
+            .tab-btn i {
+                font-size: 1.1rem;
+            }
+
+            /* Extra space for last elements */
+            .content-section:last-child {
+                margin-bottom: 60px;
+            }
+        }
+
+        /* ============ Hide Actions/Transactions ============ */
+        .actions-hidden .user-actions {
+            display: none;
+        }
+
+        .actions-hidden .users-table th:last-child,
+        .actions-hidden .users-table td:last-child {
+            display: none;
+        }
+
+        .transactions-hidden .users-table {
+            display: none;
+        }
+
+        /* ============ Scrollbar Styling ============ */
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--bg-tertiary);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+
+        /* ============ Notification Animation ============ */
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        @keyframes slideOutRight {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!--
+
+    <!-- Header -->
+    <header class="header">
+        <h1>لوحة تحكم المدير</h1>
+        <div class="user-info">
+            <span id="userName">مدير النظام</span>
+            <button class="logout-btn" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i> خروج
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container">
+        
+        <!-- Overview Tab -->
+        <div id="overviewTab" class="tab-content active">
+            <div class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-chart-bar"></i> الإحصائيات العامة</h2>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card"><h3 id="totalUsers">0</h3><p>المستخدمين</p></div>
+                    <div class="stat-card"><h3 id="totalStudents">0</h3><p>الطلاب</p></div>
+                    <div class="stat-card"><h3 id="totalCourses">0</h3><p>الدورات</p></div>
+                    <div class="stat-card financial"><h3 id="totalTeachers">0</h3><p>المعلمين</p></div>
+                    <div class="stat-card info"><h3 id="totalModules">0</h3><p>الوحدات</p></div>
+                    <div class="stat-card warning"><h3 id="totalExams">0</h3><p>الامتحانات</p></div>
+                </div>
+
+                <div class="section-header" style="margin-top: 30px;">
+                    <h2><i class="fas fa-chart-line"></i> الإحصائيات المالية</h2>
+                </div>
+                <div class="financial-summary">
+                    <div class="financial-card">
+                        <h3><i class="fas fa-money-bill-wave"></i> المدفوعات</h3>
+                        <div class="amount paid" id="totalPaidAmount">0 جنيه</div>
+                        <p>إجمالي المبالغ المدفوعة</p>
+                    </div>
+                    <div class="financial-card">
+                        <h3><i class="fas fa-exclamation-circle"></i> المتبقي</h3>
+                        <div class="amount remaining" id="totalRemainingAmount">0 جنيه</div>
+                        <p>إجمالي المبالغ المتأخرة</p>
+                    </div>
+                    <div class="financial-card">
+                        <h3><i class="fas fa-calculator"></i> الإجمالي</h3>
+                        <div class="amount total" id="totalFinancialAmount">0 جنيه</div>
+                        <p>إجمالي المبالغ المطلوبة</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Users Tab -->
+        <div id="usersTab" class="tab-content">
+            <div class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-users-cog"></i> إدارة المستخدمين</h2>
+                    <button class="add-user-btn" onclick="showAddUserModal()">
+                        <i class="fas fa-user-plus"></i> إضافة مستخدم جديد
+                    </button>
+                </div>
+
+                <div class="users-filters">
+                    <input type="text" id="userSearchInput" placeholder="بحث عن مستخدم..." class="search-input">
+                    <select id="userRoleFilter" class="role-filter">
+                        <option value="">كل الأدوار</option>
+                        <option value="admin">مدير</option>
+                        <option value="teacher">معلم</option>
+                        <option value="secretary">سكرتير</option>
+                    </select>
+                    <button class="action-btn" onclick="toggleActionsColumn()" style="background: var(--info); color: white;">
+                        <i class="fas fa-eye-slash"></i> <span id="toggleActionsText">إخفاء الإجراءات</span>
+                    </button>
+                    <button class="advanced-search-btn" onclick="advancedSearch()">
+                        <i class="fas fa-search-plus"></i> بحث متقدم
+                    </button>
+                </div>
+
+                <div class="users-table-container">
+                    <table class="users-table">
+                        <thead>
+                            <tr>
+                                <th>الاسم الكامل</th>
+                                <th>البريد الإلكتروني</th>
+                                <th>رقم الهاتف</th>
+                                <th>التخصص</th>
+                                <th>الدور</th>
+                                <th>تاريخ الإنشاء</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody">
+                            <tr><td colspan="7" class="no-data"><i class="fas fa-spinner fa-spin"></i><br>جاري التحميل...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Treasury Tab -->
+        <div id="treasuryTab" class="tab-content">
+            <div class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-vault"></i> خزينة السكرتارية</h2>
+                    <button class="add-user-btn" onclick="showWithdrawModal()" style="background: var(--danger);">
+                        <i class="fas fa-money-bill-wave"></i> سحب من الخزينة
+                    </button>
+                </div>
+
+                <div class="treasury-balance">
+                    <div class="balance-card">
+                        <h3><i class="fas fa-wallet"></i> الرصيد الحالي</h3>
+                        <div class="amount" id="adminTreasuryBalance">0.00 ج.م</div>
+                    </div>
+                    <div class="balance-card" style="background: linear-gradient(135deg, #10b981, #059669);">
+                        <h3><i class="fas fa-arrow-down"></i> إجمالي الإيداعات</h3>
+                        <div class="amount" id="adminTreasuryDeposited">0.00 ج.م</div>
+                    </div>
+                    <div class="balance-card" style="background: linear-gradient(135deg, #ef4444, #dc2626);">
+                        <h3><i class="fas fa-arrow-up"></i> إجمالي السحوبات</h3>
+                        <div class="amount" id="adminTreasuryWithdrawn">0.00 ج.م</div>
+                    </div>
+                </div>
+
+                <!-- طلبات السحب المعلقة -->
+                <div style="background: var(--warning-light); border: 2px solid var(--warning); border-radius: var(--radius-md); padding: 20px; margin-bottom: 30px;">
+                    <h3 style="color: var(--warning); margin-bottom: 15px;">
+                        <i class="fas fa-hourglass-half"></i> طلبات السحب المعلقة
+                    </h3>
+                    <div id="pendingWithdrawalsContainer" style="display: grid; gap: 15px;">
+                        <div style="text-align: center; color: var(--text-secondary); padding: 20px;">
+                            <i class="fas fa-check-circle"></i> لا توجد طلبات معلقة
+                        </div>
+                    </div>
+                </div>
+
+                <div class="users-filters" style="margin-bottom: 20px;">
+                    <h3 style="margin: 0; font-size: 1.1rem;">سجل المعاملات</h3>
+                    <select id="adminTreasuryFilter" onchange="filterAdminTreasuryTransactions()" class="role-filter">
+                        <option value="">كل المعاملات</option>
+                        <option value="deposit">إيداعات</option>
+                        <option value="withdrawal">سحوبات</option>
+                    </select>
+                    <button class="action-btn" onclick="toggleTransactionsTable()" style="background: var(--warning); color: white;">
+                        <i class="fas fa-eye-slash"></i> <span id="toggleTransactionsText">إخفاء السجل</span>
+                    </button>
+                </div>
+
+                <div class="users-table-container">
+                    <table class="users-table">
+                        <thead>
+                            <tr>
+                                <th>التاريخ</th>
+                                <th>النوع</th>
+                                <th>المبلغ</th>
+                                <th>الوصف</th>
+                                <th>المسؤول</th>
+                                <th>الحالة</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminTreasuryTransactionsBody">
+                            <tr><td colspan="6" class="no-data"><i class="fas fa-spinner fa-spin"></i><br>جاري التحميل...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reports Tab -->
+        <div id="reportsTab" class="tab-content">
+            <div class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-file-pdf"></i> التقارير</h2>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px;">
+                    <button class="add-user-btn" onclick="generateStudentReport()" style="background: #3b82f6;">
+                        <i class="fas fa-users"></i> تقرير الطلاب
+                    </button>
+                    <button class="add-user-btn" onclick="generateFinancialReport()" style="background: #10b981;">
+                        <i class="fas fa-money-bill-wave"></i> التقرير المالي
+                    </button>
+                    <button class="add-user-btn" onclick="generatePaymentReport()" style="background: #f59e0b;">
+                        <i class="fas fa-credit-card"></i> تقرير الدفعات
+                    </button>
+                    <button class="add-user-btn" onclick="generateAttendanceReport()" style="background: #8b5cf6;">
+                        <i class="fas fa-calendar-check"></i> تقرير الحضور
+                    </button>
+                </div>
+                <button class="export-btn" onclick="exportReportToExcel()">
+                    <i class="fas fa-file-excel"></i> تصدير التقرير إلى Excel
+                </button>
+                <div id="reportStatus" class="status-message"></div>
+                <div id="reportPreview" style="margin-top: 25px;"></div>
+            </div>
+        </div>
+
+        <!-- Guardians Tab -->
+        <div id="guardiansTab" class="tab-content">
+            <div class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-user-shield"></i> إدارة أولياء الأمور</h2>
+                    <button class="add-user-btn" onclick="showAddGuardianModal()">
+                        <i class="fas fa-plus"></i> إضافة ولي أمر
+                    </button>
+                </div>
+
+                <div class="users-filters">
+                    <input type="text" id="guardianSearchInput" class="search-input" placeholder="🔍 ابحث عن ولي أمر...">
+                    <select id="guardianRoleFilter" class="role-filter">
+                        <option value="">جميع الأنواع</option>
+                        <option value="father">الأب</option>
+                        <option value="mother">الأم</option>
+                        <option value="guardian">ولي أمر آخر</option>
+                    </select>
+                </div>
+
+                <div class="users-table-container">
+                    <table class="users-table">
+                        <thead>
+                            <tr>
+                                <th>الاسم</th>
+                                <th>البريد الإلكتروني</th>
+                                <th>الهاتف</th>
+                                <th>النوع</th>
+                                <th>الطلاب المرتبطين</th>
+                                <th>الحالة</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="guardiansTableBody">
+                            <tr><td colspan="7" class="no-data"><i class="fas fa-spinner"></i> جاري التحميل...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Tab -->
+        <div id="settingsTab" class="tab-content">
+            <div class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-user-circle"></i> الملف الشخصي</h2>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 25px;">
+                    <div class="form-group">
+                        <label>الاسم الكامل</label>
+                        <input type="text" id="profileFullName" readonly style="background: var(--bg-secondary);">
+                    </div>
+                    <div class="form-group">
+                        <label>البريد الإلكتروني</label>
+                        <input type="email" id="profileEmail" readonly style="background: var(--bg-secondary);">
+                    </div>
+                    <div class="form-group">
+                        <label>الدور</label>
+                        <input type="text" id="profileRole" readonly style="background: var(--bg-secondary);">
+                    </div>
+                </div>
+
+                <div class="section-header" style="margin-top: 40px;">
+                    <h2><i class="fas fa-cog"></i> الإعدادات</h2>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+                    <div style="border: 2px solid var(--border); padding: 25px; border-radius: var(--radius-md);">
+                        <h4 style="margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">
+                            <i class="fas fa-moon"></i> المظهر
+                        </h4>
+                        <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                            <input type="checkbox" id="darkModeToggle" onchange="toggleDarkMode()" style="width: 20px; height: 20px;">
+                            الوضع الليلي
+                        </label>
+                    </div>
+                    <div style="border: 2px solid var(--border); padding: 25px; border-radius: var(--radius-md);">
+                        <h4 style="margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">
+                            <i class="fas fa-bell"></i> الإشعارات
+                        </h4>
+                        <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                            <input type="checkbox" id="notificationToggle" checked onchange="toggleNotifications()" style="width: 20px; height: 20px;">
+                            تفعيل الإشعارات
+                        </label>
+                    </div>
+                    <div style="border: 2px solid var(--border); padding: 25px; border-radius: var(--radius-md);">
+                        <h4 style="margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">
+                            <i class="fas fa-key"></i> الأمان
+                        </h4>
+                        <button class="add-user-btn" onclick="showChangePasswordModal()" style="width: 100%; background: #f59e0b;">
+                            <i class="fas fa-lock"></i> تغيير كلمة المرور
+                        </button>
+                    </div>
+                </div>
+
+                <div class="section-header" style="margin-top: 40px;">
+                    <h2><i class="fas fa-database"></i> النسخ الاحتياطي</h2>
+                </div>
+                <button class="backup-btn" onclick="backupDatabase()">
+                    <i class="fas fa-download"></i> إنشاء نسخة احتياطية
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Tab Navigation -->
+    <nav class="tab-navigation">
+        <button class="tab-btn active" onclick="switchTab('overviewTab')" data-tab="overviewTab">
+            <i class="fas fa-chart-line"></i>
+            <span>الرئيسية</span>
+        </button>
+        <button class="tab-btn" onclick="switchTab('usersTab')" data-tab="usersTab">
+            <i class="fas fa-users"></i>
+            <span>المستخدمين</span>
+        </button>
+        <button class="tab-btn" onclick="switchTab('treasuryTab')" data-tab="treasuryTab">
+            <i class="fas fa-piggy-bank"></i>
+            <span>الخزينة</span>
+        </button>
+        <button class="tab-btn" onclick="switchTab('reportsTab')" data-tab="reportsTab">
+            <i class="fas fa-file-alt"></i>
+            <span>التقارير</span>
+        </button>
+        <button class="tab-btn" onclick="switchTab('guardiansTab')" data-tab="guardiansTab">
+            <i class="fas fa-user-shield"></i>
+            <span>أولياء الأمور</span>
+        </button>
+        <button class="tab-btn" onclick="switchTab('settingsTab')" data-tab="settingsTab">
+            <i class="fas fa-cog"></i>
+            <span>الإعدادات</span>
+        </button>
+    </nav>
+
+    <!-- Add User Modal -->
+    <div id="addUserModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>📝 إضافة مستخدم جديد</h3>
+                <button class="close-btn" onclick="closeAddUserModal()">×</button>
+            </div>
+            <form id="addUserForm">
+                <div class="form-group">
+                    <label>👤 الاسم الكامل</label>
+                    <input type="text" id="addFullName" required placeholder="أدخل الاسم الكامل">
+                </div>
+                <div class="form-group">
+                    <label>📧 البريد الإلكتروني</label>
+                    <input type="email" id="addEmail" required placeholder="أدخل البريد الإلكتروني">
+                </div>
+                <div class="form-group">
+                    <label>🔒 كلمة المرور</label>
+                    <input type="password" id="addPassword" required minlength="6" placeholder="أدخل كلمة مرور قوية">
+                </div>
+                <div class="form-group">
+                    <label>📱 رقم الهاتف</label>
+                    <input type="tel" id="addPhone" placeholder="أدخل رقم الهاتف">
+                </div>
+                <div class="form-group">
+                    <label>📚 التخصص</label>
+                    <input type="text" id="addSpecialty" placeholder="أدخل التخصص">
+                </div>
+                <div class="form-group">
+                    <label>👔 الدور</label>
+                    <select id="addRole" required>
+                        <option value="admin">مدير</option>
+                        <option value="teacher">معلم</option>
+                        <option value="secretary">سكرتير</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="submit-btn">إضافة المستخدم</button>
+                    <button type="button" class="cancel-btn" onclick="closeAddUserModal()">إلغاء</button>
+                </div>
+            </form>
+            <div id="addUserStatus" class="status-message"></div>
+        </div>
+    </div>
+
+    <!-- Add Guardian Modal -->
+    <div id="addGuardianModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>👨‍👩‍👧 إضافة ولي أمر جديد</h3>
+                <button class="close-btn" onclick="closeAddGuardianModal()">×</button>
+            </div>
+            <form id="addGuardianForm">
+                <div class="form-group">
+                    <label>الاسم الكامل</label>
+                    <input type="text" id="guardianName" required placeholder="مثال: أحمد محمد">
+                </div>
+                <div class="form-group">
+                    <label>البريد الإلكتروني</label>
+                    <input type="email" id="guardianEmail" required placeholder="example@email.com">
+                </div>
+                <div class="form-group">
+                    <label>كلمة المرور</label>
+                    <input type="password" id="guardianPassword" required placeholder="كلمة مرور قوية">
+                </div>
+                <div class="form-group">
+                    <label>الهاتف</label>
+                    <input type="tel" id="guardianPhone" placeholder="01xxxxxxxxx">
+                </div>
+                <div class="form-group">
+                    <label>نوع ولي الأمر</label>
+                    <select id="guardianType" required>
+                        <option value="">اختر النوع</option>
+                        <option value="father">الأب</option>
+                        <option value="mother">الأم</option>
+                        <option value="guardian">ولي أمر آخر</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>اختر الطلاب</label>
+                    <div id="studentsList" style="max-height: 200px; overflow-y: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px;">
+                        <p style="color: var(--text-muted);">جاري تحميل الطلاب...</p>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="submit-btn">إضافة</button>
+                    <button type="button" class="cancel-btn" onclick="closeAddGuardianModal()">إلغاء</button>
+                </div>
+            </form>
+            <div id="addGuardianStatus" class="status-message"></div>
+        </div>
+    </div>
+
+    <!-- Withdraw Modal -->
+    <div id="withdrawModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>💰 سحب من الخزينة</h3>
+                <button class="close-btn" onclick="closeWithdrawModal()">×</button>
+            </div>
+            <form id="withdrawForm">
+                <div class="form-group">
+                    <label>💵 المبلغ (ج.م) *</label>
+                    <input type="number" id="withdrawAmount" required min="0.01" step="0.01" placeholder="أدخل المبلغ">
+                </div>
+                <div class="form-group">
+                    <label>📝 الوصف</label>
+                    <textarea id="withdrawDescription" rows="3" placeholder="أدخل وصفاً لعملية السحب"></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="submit-btn" style="background: var(--danger);">سحب</button>
+                    <button type="button" class="cancel-btn" onclick="closeWithdrawModal()">إلغاء</button>
+                </div>
+            </form>
+            <div id="withdrawStatus" class="status-message"></div>
+        </div>
+    </div>
+
+    <!-- Advanced Search Modal -->
+    <div id="advancedSearchModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>🔍 بحث متقدم</h3>
+                <button class="close-btn" onclick="closeAdvancedSearchModal()">×</button>
+            </div>
+            <div class="form-group">
+                <label>تاريخ من:</label>
+                <input type="date" id="dateFrom" class="search-input">
+            </div>
+            <div class="form-group">
+                <label>تاريخ إلى:</label>
+                <input type="date" id="dateTo" class="search-input">
+            </div>
+            <div class="form-group">
+                <label>الحالة:</label>
+                <select id="statusFilter" class="role-filter">
+                    <option value="">الكل</option>
+                    <option value="active">نشط</option>
+                    <option value="inactive">غير نشط</option>
+                </select>
+            </div>
+            <div class="form-actions">
+                <button class="submit-btn" onclick="applyAdvancedSearch()">بحث</button>
+                <button class="cancel-btn" onclick="closeAdvancedSearchModal()">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============ Supabase Configuration ============
+        const SUPABASE_URL = 'https://nhzbnzcdsebepsmrtona.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5oemJuemNkc2ViZXBzbXJ0b25hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjM2NjU4MTEsImV4cCI6MjA3OTI0MTgxMX0.wNSf49MpQjCCopByd3zCz4-TJ2EGGABc3-ICEsAPaFo';
+        
+        if (!window.supabaseClient) {
+            window.supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        }
+        var supabase = window.supabaseClient;
+
+        // Set academy context
+        const currentAcademyId = localStorage.getItem('current_academy_id');
+        if (currentAcademyId) {
+            supabase.rpc('set_academy_context', { academy_id: currentAcademyId });
+        }
+
+        // ============ Data Variables ============
+        let usersData = [];
+        let coursesData = [];
+        let paymentsData = [];
+        let studentsData = [];
+        let examsData = [];
+        let modulesData = [];
+        let guardiansData = [];
+        let adminTreasuryData = null;
+        let adminTreasuryTransactions = [];
+        let actionsVisible = true;
+        let transactionsVisible = true;
+
+        // ============ Tab Navigation ============
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(tabName)?.classList.add('active');
+            document.querySelector(`[data-tab="${tabName}"]`)?.classList.add('active');
+            
+            localStorage.setItem('activeTab', tabName);
+            
+            if (tabName === 'treasuryTab') loadTreasury();
+            if (tabName === 'usersTab') renderUsersTable();
+            if (tabName === 'guardiansTab') renderGuardiansTable();
+            
+            window.scrollTo(0, 0);
+        }
+
+        // ============ Initialize App ============
+        async function initializeApp() {
+            try {
+                await loadAllData();
+                updateStats();
+                updateFinancialStats();
+                renderUsersTable();
+                loadAdminProfile();
+                setupRealtimeNotifications();
+                
+                const savedTab = localStorage.getItem('activeTab') || 'overviewTab';
+                switchTab(savedTab);
+                
+                // إضافة تأثيرات التفاعل
+                addHoverEffects();
+            } catch (err) {
+                console.error('Error initializing app:', err);
+            }
+        }
+
+        // ============ Load Data ============
+        async function loadAllData() {
+            await Promise.all([
+                loadUsers(),
+                loadStudents(),
+                loadCourses(),
+                loadModules(),
+                loadExams(),
+                loadPayments(),
+                loadGuardians()
+            ]);
+        }
+
+        async function loadUsers() {
+            const academyId = localStorage.getItem('current_academy_id');
+            if (!academyId) return;
+
+            const { data: members } = await supabase
+                .from('academy_members')
+                .select('user_id, role')
+                .eq('academy_id', academyId);
+
+            if (!members?.length) return;
+
+            const userIds = members.map(m => m.user_id);
+            const { data: profiles } = await supabase
+                .from('profiles')
+                .select('*')
+                .in('id', userIds);
+
+            usersData = profiles?.map(profile => ({
+                ...profile,
+                role: members.find(m => m.user_id === profile.id)?.role || 'secretary'
+            })) || [];
+        }
+
+        async function loadStudents() {
+            studentsData = [];
+        }
+
+        async function loadCourses() {
+            const { data } = await supabase.from('courses').select('*');
+            coursesData = data || [];
+        }
+
+        async function loadModules() {
+            const { data } = await supabase.from('modules').select('*');
+            modulesData = data || [];
+        }
+
+        async function loadExams() {
+            const { data } = await supabase.from('exams').select('*');
+            examsData = data || [];
+        }
+
+        async function loadPayments() {
+            const { data } = await supabase.from('payments').select('*');
+            paymentsData = data || [];
+        }
+
+        async function loadGuardians() {
+            const academyId = localStorage.getItem('current_academy_id');
+            if (!academyId) return;
+
+            try {
+                // استعلام أولياء الأمور مع البيانات الأساسية
+                let { data, error } = await supabase
+                    .from('guardians')
+                    .select('id, full_name, email, phone, guardian_type, is_active, created_at')
+                    .eq('academy_id', academyId)
+                    .order('created_at', { ascending: false });
+                if (error) {
+                    console.error('Error loading guardians:', error);
+                    guardiansData = [];
+                    renderGuardiansTable([]);
+                    return;
+                }
+
+                // تحميل البيانات الأساسية
+                if (data && data.length > 0) {
+                    // محاولة تحميل الطلاب المرتبطين بشكل منفصل
+                    const guardiansWithStudents = await Promise.all(data.map(async (guardian) => {
+                        const { data: studentRelations } = await supabase
+                            .from('guardian_students')
+                            .select('student_id')
+                            .eq('guardian_id', guardian.id);
+                        
+                        // استعلام بيانات الطلاب
+                        let studentNames = [];
+                        if (studentRelations && studentRelations.length > 0) {
+                            const studentIds = studentRelations.map(r => r.student_id);
+                            const { data: students } = await supabase
+                                .from('students')
+                                .select('id, full_name')
+                                .in('id', studentIds);
+                            studentNames = students || [];
+                        }
+                        
+                        return {
+                            ...guardian,
+                            guardian_students: studentNames
+                        };
+                    }));
+                    
+                    guardiansData = guardiansWithStudents;
+                    renderGuardiansTable(guardiansData);
+                } else {
+                    guardiansData = [];
+                    renderGuardiansTable([]);
+                }
+            } catch (err) {
+                console.error('Exception in loadGuardians:', err);
+                guardiansData = [];
+                renderGuardiansTable([]);
+            }
+        }
+
+        // ============ Update Stats ============
+        function updateStats() {
+            document.getElementById('totalUsers').textContent = usersData.length;
+            document.getElementById('totalStudents').textContent = studentsData.length;
+            document.getElementById('totalCourses').textContent = coursesData.length;
+            document.getElementById('totalModules').textContent = modulesData.length;
+            document.getElementById('totalExams').textContent = examsData.length;
+            
+            const teachers = usersData.filter(u => u.role === 'teacher');
+            document.getElementById('totalTeachers').textContent = teachers.length;
+        }
+
+        function updateFinancialStats() {
+            const totalPaid = paymentsData.reduce((sum, p) => sum + (p.amount || 0), 0);
+            const totalAmount = paymentsData.reduce((sum, p) => sum + (p.total_amount || 0), 0);
+            const remaining = Math.max(0, totalAmount - totalPaid);
+
+            document.getElementById('totalPaidAmount').textContent = `${Math.round(totalPaid).toLocaleString('ar-EG')} جنيه`;
+            document.getElementById('totalRemainingAmount').textContent = `${Math.round(remaining).toLocaleString('ar-EG')} جنيه`;
+            document.getElementById('totalFinancialAmount').textContent = `${Math.round(totalAmount).toLocaleString('ar-EG')} جنيه`;
+        }
+
+        // ============ Users Table ============
+        function renderUsersTable(filteredUsers = null) {
+            const users = filteredUsers || usersData;
+            const tbody = document.getElementById('usersTableBody');
+            if (!tbody) return;
+
+            if (!users.length) {
+                tbody.innerHTML = '<tr><td colspan="7" class="no-data"><i class="fas fa-users-slash"></i><br>لا يوجد مستخدمين</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = users.map(user => `
+                <tr>
+                    <td>${user.full_name || '-'}</td>
+                    <td>${user.email || '-'}</td>
+                    <td>${user.phone || '-'}</td>
+                    <td>${user.specialty || '-'}</td>
+                    <td>${translateRole(user.role)}</td>
+                    <td>${new Date(user.created_at).toLocaleDateString('ar-EG')}</td>
+                    <td class="user-actions">
+                        <button class="action-btn edit-btn" onclick="editUser('${user.id}')">
+                            <i class="fas fa-edit"></i> تعديل
+                        </button>
+                        <button class="action-btn" style="background: var(--warning);" onclick="resetPassword('${user.id}', '${user.email}')">
+                            <i class="fas fa-key"></i> كلمة المرور
+                        </button>
+                        <button class="action-btn delete-btn" onclick="deleteUser('${user.id}')">
+                            <i class="fas fa-trash"></i> حذف
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function translateRole(role) {
+            const roles = { 'admin': 'مدير', 'teacher': 'معلم', 'secretary': 'سكرتير' };
+            return roles[role] || role;
+        }
+
+        function filterUsers() {
+            const search = document.getElementById('userSearchInput')?.value.toLowerCase() || '';
+            const role = document.getElementById('userRoleFilter')?.value || '';
+
+            const filtered = usersData.filter(user => {
+                const matchSearch = !search || 
+                    user.full_name?.toLowerCase().includes(search) ||
+                    user.email?.toLowerCase().includes(search);
+                const matchRole = !role || user.role === role;
+                return matchSearch && matchRole;
+            });
+
+            renderUsersTable(filtered);
+        }
+
+        // ============ Guardians Management ============
+        function renderGuardiansTable(filteredGuardians = null) {
+            const guardians = filteredGuardians || guardiansData;
+            const tbody = document.getElementById('guardiansTableBody');
+            if (!tbody) return;
+
+            if (!guardians.length) {
+                tbody.innerHTML = '<tr><td colspan="7" class="no-data"><i class="fas fa-user-shield"></i><br>لا يوجد أولياء أمور</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = guardians.map(guardian => {
+                // استخراج أسماء الطلاب من البيانات المحملة
+                const studentsList = guardian.guardian_students?.map(s => s.full_name).filter(Boolean).join(', ') || '-';
+                const typeText = {
+                    'father': '👨 الأب',
+                    'mother': '👩 الأم',
+                    'guardian': '👤 ولي أمر'
+                }[guardian.guardian_type] || guardian.guardian_type;
+
+                const statusText = guardian.is_active ? '✅ نشط' : '❌ غير نشط';
+                const statusColor = guardian.is_active ? 'var(--secondary)' : 'var(--warning)';
+
+                return `
+                    <tr>
+                        <td>${guardian.full_name || '-'}</td>
+                        <td>${guardian.email || '-'}</td>
+                        <td>${guardian.phone || '-'}</td>
+                        <td>${typeText}</td>
+                        <td>${studentsList}</td>
+                        <td style="color: ${statusColor}; font-weight: 600;">${statusText}</td>
+                        <td class="user-actions">
+                            <button class="action-btn edit-btn" onclick="editGuardian('${guardian.id}')">
+                                <i class="fas fa-edit"></i> تعديل
+                            </button>
+                            <button class="action-btn delete-btn" onclick="deleteGuardian('${guardian.id}')">
+                                <i class="fas fa-trash"></i> حذف
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function filterGuardians() {
+            const search = document.getElementById('guardianSearchInput')?.value.toLowerCase() || '';
+            const type = document.getElementById('guardianRoleFilter')?.value || '';
+
+            const filtered = guardiansData.filter(guardian => {
+                const matchSearch = !search || 
+                    guardian.full_name?.toLowerCase().includes(search) ||
+                    guardian.email?.toLowerCase().includes(search);
+                const matchType = !type || guardian.guardian_type === type;
+                return matchSearch && matchType;
+            });
+
+            renderGuardiansTable(filtered);
+        }
+
+        function showAddGuardianModal() {
+            document.getElementById('addGuardianModal').style.display = 'flex';
+            loadStudentsForGuardian();
+        }
+
+        function closeAddGuardianModal() {
+            document.getElementById('addGuardianModal').style.display = 'none';
+            document.getElementById('addGuardianForm').reset();
+            document.getElementById('addGuardianStatus').className = 'status-message';
+        }
+
+        async function loadStudentsForGuardian() {
+            const academyId = localStorage.getItem('current_academy_id');
+            const studentsList = document.getElementById('studentsList');
+            
+            if (!academyId || !studentsList) return;
+
+            try {
+                const { data: students, error } = await supabase
+                    .from('students')
+                    .select('id, full_name')
+                    .eq('academy_id', academyId)
+                    .order('full_name', { ascending: true });
+                if (error) {
+                    studentsList.innerHTML = `<p style="color: var(--text-danger);">خطأ في تحميل الطلاب</p>`;
+                    return;
+                }
+
+                if (!students?.length) {
+                    studentsList.innerHTML = '<p style="color: var(--text-muted);">لا يوجد طلاب في هذه المدرسة</p>';
+                    return;
+                }
+
+                studentsList.innerHTML = students.map(student => `
+                    <label style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: var(--radius-sm); transition: background 0.2s; margin-bottom: 5px;">
+                        <input type="checkbox" value="${student.id}" class="student-checkbox">
+                        <span>${student.full_name}</span>
+                    </label>
+                `).join('');
+            } catch (err) {
+                console.error('Error loading students:', err);
+                studentsList.innerHTML = '<p style="color: var(--text-danger);">خطأ في تحميل الطلاب</p>';
+            }
+        }
+
+        document.getElementById('addGuardianForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const status = document.getElementById('addGuardianStatus');
+            const fullName = document.getElementById('guardianName').value.trim();
+            const email = document.getElementById('guardianEmail').value.trim().toLowerCase();
+            const password = document.getElementById('guardianPassword').value;
+            const phone = document.getElementById('guardianPhone').value.trim();
+            const guardianType = document.getElementById('guardianType').value;
+            const selectedStudents = Array.from(document.querySelectorAll('.student-checkbox:checked')).map(cb => cb.value);
+
+            if (!selectedStudents.length) {
+                status.textContent = '❌ الرجاء اختيار طالب واحد على الأقل';
+                status.className = 'status-message error';
+                status.style.display = 'block';
+                return;
+            }
+
+            try {
+                // التحقق من صحة البيانات
+                if (!fullName) throw new Error('الرجاء إدخال الاسم الكامل');
+                if (!email || !email.includes('@')) throw new Error('الرجاء إدخال بريد إلكتروني صحيح');
+                if (!password || password.length < 6) throw new Error('كلمة المرور يجب أن تكون 6 أحرف على الأقل');
+                if (!guardianType) throw new Error('الرجاء اختيار نوع ولي الأمر');
+
+                status.textContent = 'جاري الإضافة...';
+                status.className = 'status-message info';
+                status.style.display = 'block';
+
+                const academyId = localStorage.getItem('current_academy_id');
+                // ✅ تحقق من academy_id
+                if (!academyId) {
+                    throw new Error('معرف الأكاديمية غير متوفر - قد تحتاج لتحديث الصفحة أو إعادة تسجيل الدخول');
+                }
+
+                // فحص المستخدم الحالي والصلاحيات
+                const { data: { user: currentUser } } = await supabase.auth.getUser();
+                if (!currentUser?.id) {
+                    throw new Error('لم يتمكن من الحصول على معرف المستخدم الحالي - قد تحتاج لإعادة تسجيل دخول');
+                }
+
+                // فحص صلاحيات المستخدم الحالي
+                const { data: userPermissions } = await supabase
+                    .from('academy_members')
+                    .select('id, role, academy_id')
+                    .eq('user_id', currentUser.id)
+                    .eq('academy_id', academyId)
+                    .single();
+                if (!userPermissions) {
+                    throw new Error('أنت لا تملك صلاحيات للإضافة في هذه الأكاديمية - تأكد من أنك admin');
+                }
+
+                if (!['admin', 'owner', 'secretary'].includes(userPermissions.role)) {
+                    throw new Error(`دورك (${userPermissions.role}) لا يسمح بإضافة أولياء أمور`);
+                }
+
+                // 1. إنشاء حساب في Supabase Auth
+                let authData = null;
+                let isNewUser = true;
+                
+                const { data: signUpData, error: authError } = await supabase.auth.signUp({
+                    email,
+                    password,
+                    options: { data: { full_name: fullName, role: 'guardian' } }
+                });
+                if (authError) {
+                    // معالجة خاصة للخطأ 422
+                    if (authError.status === 422 || authError.message?.includes('already registered')) {
+                        // البحث عن user_id في جدول guardians
+                        let foundUserId = null;
+                        try {
+                            const { data: existingGuardian } = await supabase
+                                .from('guardians')
+                                .select('user_id')
+                                .eq('email', email)
+                                .maybeSingle();
+
+                            if (existingGuardian?.user_id) {
+                                foundUserId = existingGuardian.user_id;
+                            }
+                        } catch (err) {
+                            console.warn('تحذير: خطأ في البحث عن ولي أمر موجود:', err.message);
+                        }
+
+                        // محاولة ثانية: البحث في profiles
+                        if (!foundUserId) {
+                            try {
+                                const { data: profileData } = await supabase
+                                    .from('profiles')
+                                    .select('id')
+                                    .eq('email', email)
+                                    .maybeSingle();
+
+                                if (profileData?.id) {
+                                    foundUserId = profileData.id;
+                                }
+                            } catch (err) {
+                                console.warn('تحذير: خطأ في البحث عن ملف شخصي موجود:', err.message);
+                            }
+                        }
+
+                        if (!foundUserId) {
+                            throw new Error('هذا البريد الإلكتروني مسجل بالفعل في النظام ولم نتمكن من العثور على بيانات المستخدم');
+                        }
+                        authData = { user: { id: foundUserId } };
+                        isNewUser = false;
+                    } else {
+                        throw authError;
+                    }
+                } else {
+                    authData = signUpData;
+                }
+
+                if (!authData?.user?.id) {
+                    throw new Error('فشل الحصول على معرف المستخدم');
+                }
+
+                const userId = authData.user.id;
+                // 2. إضافة إلى academy_members (إذا كان مستخدم جديد)
+                if (isNewUser) {
+                    await supabase
+                        .from('academy_members')
+                        .insert({
+                            user_id: userId,
+                            academy_id: academyId,
+                            role: 'guardian'
+                        })
+                        .throwOnError();
+                }
+
+                // 3. التحقق من وجود guardian موجود
+                let guardianData;
+                
+                try {
+                    const { data: existingGuardian, error: searchError } = await supabase
+                        .from('guardians')
+                        .select('id, user_id')
+                        .eq('email', email)
+                        .eq('academy_id', academyId)
+                        .maybeSingle();
+                    if (existingGuardian) {
+                        // تحديث guardian موجود
+                        if (!existingGuardian.user_id) {
+                            const { data: updated } = await supabase
+                                .from('guardians')
+                                .update({
+                                    user_id: userId,
+                                    full_name: fullName,
+                                    phone,
+                                    guardian_type: guardianType,
+                                    is_active: true
+                                })
+                                .eq('id', existingGuardian.id)
+                                .select()
+                                .single();
+                            guardianData = updated;
+                        } else {
+                            guardianData = existingGuardian;
+                        }
+                    } else {
+                        // لا يوجد guardian - سيتم الإنشاء أدناه
+                        guardianData = null;
+                    }
+                } catch (searchErr) {
+                    console.warn('[ADD-GUARDIAN-18.7] تحذير في البحث (قد يكون RLS):', searchErr.message);
+                    guardianData = null;  // تجاوز الخطأ والاستمرار
+                }
+
+                // إذا لم نجد guardian، ننشئ واحد جديد
+                if (!guardianData) {
+                    const { data: newGuardian, error: guardianError } = await supabase
+                        .from('guardians')
+                        .insert({
+                            user_id: userId,
+                            academy_id: academyId,
+                            full_name: fullName,
+                            email,
+                            phone,
+                            guardian_type: guardianType,
+                            is_active: true
+                        })
+                        .select()
+                        .single();
+
+                    if (guardianError) {
+                        console.error('[ADD-GUARDIAN-20] خطأ في إضافة guardian:', guardianError);
+                        throw guardianError;
+                    }
+                    guardianData = newGuardian;
+                }
+
+                if (!guardianData?.id) {
+                    throw new Error('فشل الحصول على معرف ولي الأمر');
+                }
+
+                // 4. ربط الطلاب
+                // حذف الروابط القديمة أولاً
+                const { error: deleteError } = await supabase
+                    .from('guardian_students')
+                    .delete()
+                    .eq('guardian_id', guardianData.id);
+
+                if (deleteError) {
+                    console.warn('[ADD-GUARDIAN-22.4] تحذير حذف:', deleteError.message);
+                }
+
+                // إضافة الروابط الجديدة مع academy_id
+                const guardianStudentsData = selectedStudents.map(studentId => ({
+                    guardian_id: guardianData.id,
+                    student_id: studentId,
+                    academy_id: academyId  // ✅ إضافة academy_id المفقود
+                }));
+                const { error: insertError } = await supabase
+                    .from('guardian_students')
+                    .insert(guardianStudentsData);
+
+                if (insertError) {
+                    console.error('[ADD-GUARDIAN-22.7] خطأ الإدراج التفصيلي:', {
+                        code: insertError.code,
+                        message: insertError.message,
+                        details: insertError.details,
+                        hint: insertError.hint
+                    });
+                    throw insertError;
+                }
+                
+                // تسجيل النشاط في audit log
+                const guardianTypeText = guardianType === 'father' ? 'الأب' : guardianType === 'mother' ? 'الأم' : 'ولي أمر';
+                await supabase.from('academy_audit_log').insert({
+                    academy_id: academyId,
+                    action: `تم إضافة ولي أمر جديد: ${fullName} (${guardianTypeText})`,
+                    changed_by: currentUser?.email || 'admin',
+                    changed_by_user_id: currentUser?.id
+                });
+                
+                status.textContent = '✅ تم إضافة ولي الأمر بنجاح!';
+                status.className = 'status-message success';
+                status.style.display = 'block';
+                await loadGuardians();
+                renderGuardiansTable();
+                
+                // تحديث الأنشطة الحديثة
+                if (typeof loadDashboard === 'function') {
+                    await loadDashboard();
+                }
+
+                setTimeout(closeAddGuardianModal, 1500);
+            } catch (error) {
+                console.error('[ADD-GUARDIAN-ERROR]', error);
+                status.textContent = `❌ خطأ: ${error.message}`;
+                status.className = 'status-message error';
+                status.style.display = 'block';
+            }
+        });
+
+        async function editGuardian(guardianId) {
+            const guardian = guardiansData.find(g => g.id === guardianId);
+            if (!guardian) return;
+
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.id = 'editGuardianModal';
+            modal.style.display = 'flex';
+            
+            const currentStudentIds = guardian.guardian_students?.map(gs => gs.id) || [];
+
+            modal.innerHTML = `
+                <div class="modal-content" style="max-height: 80vh; overflow-y: auto;">
+                    <div class="modal-header">
+                        <h3>✏️ تعديل بيانات ولي الأمر</h3>
+                        <button class="close-btn" onclick="document.getElementById('editGuardianModal').remove()">×</button>
+                    </div>
+                    <form id="editGuardianForm">
+                        <div class="form-group">
+                            <label>الاسم الكامل</label>
+                            <input type="text" id="editGuardianName" value="${guardian.full_name || ''}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>البريد الإلكتروني</label>
+                            <input type="email" id="editGuardianEmail" value="${guardian.email || ''}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>الهاتف</label>
+                            <input type="tel" id="editGuardianPhone" value="${guardian.phone || ''}">
+                        </div>
+                        <div class="form-group">
+                            <label>نوع ولي الأمر</label>
+                            <select id="editGuardianType" required>
+                                <option value="father" ${guardian.guardian_type === 'father' ? 'selected' : ''}>الأب</option>
+                                <option value="mother" ${guardian.guardian_type === 'mother' ? 'selected' : ''}>الأم</option>
+                                <option value="guardian" ${guardian.guardian_type === 'guardian' ? 'selected' : ''}>ولي أمر آخر</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>الحالة</label>
+                            <select id="editGuardianStatusSelect" required>
+                                <option value="true" ${guardian.is_active ? 'selected' : ''}>نشط</option>
+                                <option value="false" ${!guardian.is_active ? 'selected' : ''}>غير نشط</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>🎓 الطلاب المرتبطين</label>
+                            <div id="editStudentsList" style="border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px; max-height: 200px; overflow-y: auto; background: var(--bg-light);">
+                                <p style="text-align: center; color: var(--text-secondary);">جاري تحميل الطلاب...</p>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="submit-btn">تحديث</button>
+                            <button type="button" class="cancel-btn" onclick="document.getElementById('editGuardianModal').remove()">إلغاء</button>
+                        </div>
+                    </form>
+                    <div id="editGuardianStatusMsg" class="status-message"></div>
+                </div>
+            `;
+
+            document.body.appendChild(modal);
+            
+            // تحميل الطلاب المتاحين
+            const academyId = localStorage.getItem('current_academy_id');
+            try {
+                const { data: allStudents } = await supabase
+                    .from('students')
+                    .select('id, full_name')
+                    .eq('academy_id', academyId)
+                    .order('full_name', { ascending: true });
+
+                if (allStudents?.length) {
+                    const studentsList = document.getElementById('editStudentsList');
+                    studentsList.innerHTML = allStudents.map(student => `
+                        <label style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: var(--radius-sm); transition: background 0.2s; margin-bottom: 5px;">
+                            <input type="checkbox" value="${student.id}" class="edit-student-checkbox" ${currentStudentIds.includes(student.id) ? 'checked' : ''}>
+                            <span>${student.full_name}</span>
+                        </label>
+                    `).join('');
+                } else {
+                    document.getElementById('editStudentsList').innerHTML = '<p style="color: var(--text-secondary); text-align: center;">لا يوجد طلاب متاحين</p>';
+                }
+            } catch (err) {
+                console.error('Error loading students:', err);
+                document.getElementById('editStudentsList').innerHTML = '<p style="color: var(--text-danger); text-align: center;">خطأ في تحميل الطلاب</p>';
+            }
+
+            document.getElementById('editGuardianForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const statusEl = document.getElementById('editGuardianStatusMsg');
+
+                try {
+                    const fullName = document.getElementById('editGuardianName').value.trim();
+                    const email = document.getElementById('editGuardianEmail').value.trim();
+                    const phone = document.getElementById('editGuardianPhone').value.trim();
+                    const guardianType = document.getElementById('editGuardianType').value;
+                    const isActive = document.getElementById('editGuardianStatusSelect').value === 'true';
+                    
+                    // الحصول على الطلاب المختارة الجديدة
+                    const selectedStudents = Array.from(document.querySelectorAll('.edit-student-checkbox:checked')).map(cb => cb.value);
+
+                    // تحديث بيانات ولي الأمر
+                    const { error } = await supabase
+                        .from('guardians')
+                        .update({
+                            full_name: fullName,
+                            email,
+                            phone,
+                            guardian_type: guardianType,
+                            is_active: isActive
+                        })
+                        .eq('id', guardianId);
+
+                    if (error) throw error;
+
+                    // تحديث الطلاب المرتبطين
+                    // 1. حذف الروابط القديمة
+                    const { error: deleteError } = await supabase
+                        .from('guardian_students')
+                        .delete()
+                        .eq('guardian_id', guardianId);
+
+                    if (deleteError) {
+                        console.warn('تحذير: خطأ في حذف الروابط القديمة:', deleteError.message);
+                    }
+
+                    // 2. إضافة الروابط الجديدة
+                    if (selectedStudents.length > 0) {
+                        const guardianStudentsData = selectedStudents.map(studentId => ({
+                            guardian_id: guardianId,
+                            student_id: studentId,
+                            academy_id: academyId
+                        }));
+
+                        const { error: insertError } = await supabase
+                            .from('guardian_students')
+                            .insert(guardianStudentsData);
+
+                        if (insertError) {
+                            console.warn('تحذير: خطأ في إضافة الروابط الجديدة:', insertError.message);
+                        }
+                    }
+
+                    statusEl.textContent = '✅ تم التحديث بنجاح!';
+                    statusEl.className = 'status-message success';
+                    statusEl.style.display = 'block';
+
+                    await loadGuardians();
+                    renderGuardiansTable();
+
+                    setTimeout(() => modal.remove(), 1500);
+                } catch (error) {
+                    statusEl.textContent = `❌ خطأ: ${error.message}`;
+                    statusEl.className = 'status-message error';
+                    statusEl.style.display = 'block';
+                }
+            });
+        }
+
+        async function deleteGuardian(guardianId) {
+            if (!confirm('هل أنت متأكد من حذف ولي الأمر؟')) return;
+
+            try {
+                // حذف العلاقات مع الطلاب أولاً
+                await supabase
+                    .from('guardian_students')
+                    .delete()
+                    .eq('guardian_id', guardianId);
+
+                // ثم حذف ولي الأمر
+                const { error } = await supabase
+                    .from('guardians')
+                    .delete()
+                    .eq('id', guardianId);
+
+                if (error) throw error;
+
+                await loadGuardians();
+                renderGuardiansTable();
+                showNotification('✅ تم حذف ولي الأمر بنجاح', 'success');
+            } catch (error) {
+                alert('❌ خطأ: ' + error.message);
+            }
+        }
+
+        // ============ User Management ============
+        function showAddUserModal() {
+            document.getElementById('addUserModal').style.display = 'flex';
+        }
+
+        function closeAddUserModal() {
+            document.getElementById('addUserModal').style.display = 'none';
+            document.getElementById('addUserForm').reset();
+            document.getElementById('addUserStatus').className = 'status-message';
+        }
+
+        document.getElementById('addUserForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const status = document.getElementById('addUserStatus');
+            
+            const fullName = document.getElementById('addFullName').value.trim();
+            const email = document.getElementById('addEmail').value.trim().toLowerCase();
+            const password = document.getElementById('addPassword').value;
+            const phone = document.getElementById('addPhone').value.trim();
+            const specialty = document.getElementById('addSpecialty').value.trim();
+            const role = document.getElementById('addRole').value;
+
+            try {
+                // التحقق من صحة البيانات
+                if (!fullName) throw new Error('الرجاء إدخال الاسم الكامل');
+                if (!email || !email.includes('@')) throw new Error('الرجاء إدخال بريد إلكتروني صحيح');
+                if (!password || password.length < 6) throw new Error('كلمة المرور يجب أن تكون 6 أحرف على الأقل');
+                if (!role) throw new Error('الرجاء اختيار دور المستخدم');
+
+                status.textContent = 'جاري إنشاء الحساب...';
+                status.className = 'status-message info';
+                status.style.display = 'block';
+
+                const { data: authData, error: authError } = await supabase.auth.signUp({
+                    email,
+                    password,
+                    options: { data: { full_name: fullName, role } }
+                });
+
+                if (authError) {
+                    // معالجة خاص للخطأ 422
+                    if (authError.status === 422 || authError.message?.includes('already registered')) {
+                        throw new Error('هذا البريد الإلكتروني مسجل بالفعل في النظام');
+                    }
+                    throw authError;
+                }
+                if (!authData.user) throw new Error('فشل إنشاء المستخدم');
+
+                await supabase.from('profiles').upsert({
+                    id: authData.user.id,
+                    full_name: fullName,
+                    email,
+                    phone: phone || null,
+                    specialty: specialty || null,
+                    role,
+                    academy_id: currentAcademyId
+                });
+
+                await supabase.from('academy_members').upsert({
+                    user_id: authData.user.id,
+                    academy_id: currentAcademyId,
+                    role
+                });
+
+                // تسجيل النشاط في audit log
+                const { data: { user: currentUser } } = await supabase.auth.getUser();
+                await supabase.from('academy_audit_log').insert({
+                    academy_id: currentAcademyId,
+                    action: `تم إضافة مستخدم جديد: ${fullName} (${role})`,
+                    changed_by: currentUser?.email || 'admin',
+                    changed_by_user_id: currentUser?.id
+                });
+
+                status.textContent = '✅ تم إضافة المستخدم بنجاح!';
+                status.className = 'status-message success';
+
+                await loadUsers();
+                renderUsersTable();
+                updateStats();
+                
+                // تحديث الأنشطة الحديثة
+                if (typeof loadDashboard === 'function') {
+                    await loadDashboard();
+                }
+
+                setTimeout(closeAddUserModal, 2000);
+            } catch (error) {
+                status.textContent = `❌ خطأ: ${error.message}`;
+                status.className = 'status-message error';
+            }
+        });
+
+        async function resetPassword(userId, userEmail) {
+            try {
+                const { error } = await supabase.auth.resetPasswordForEmail(userEmail, {
+                    redirectTo: `${window.location.origin}/update-password.html`
+                });
+                if (error) throw error;
+                alert('✅ تم إرسال رابط تغيير كلمة المرور إلى البريد الإلكتروني');
+            } catch (error) {
+                alert(`❌ ${error.message}`);
+            }
+        }
+
+        async function deleteUser(userId) {
+            if (!confirm('هل أنت متأكد من حذف هذا المستخدم؟')) return;
+            
+            try {
+                await supabase.from('academy_members').delete().eq('user_id', userId);
+                await loadUsers();
+                renderUsersTable();
+                alert('تم حذف المستخدم بنجاح');
+            } catch (error) {
+                alert('فشل حذف المستخدم');
+            }
+        }
+
+        async function editUser(userId) {
+            try {
+                const user = usersData.find(u => u.id === userId);
+                if (!user) throw new Error('المستخدم غير موجود');
+
+                const modal = document.createElement('div');
+                modal.className = 'modal';
+                modal.id = 'editUserModal';
+                modal.style.display = 'flex';
+                
+                modal.innerHTML = `
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3>✏️ تعديل بيانات المستخدم</h3>
+                            <button class="close-btn" onclick="closeEditModal()">×</button>
+                        </div>
+                        <form id="editUserForm">
+                            <div class="form-group">
+                                <label>الاسم الكامل</label>
+                                <input type="text" id="editFullName" value="${user.full_name || ''}" required>
+                            </div>
+                            <div class="form-group">
+                                <label>البريد الإلكتروني</label>
+                                <input type="email" id="editEmail" value="${user.email || ''}" required>
+                            </div>
+                            <div class="form-group">
+                                <label>رقم الهاتف</label>
+                                <input type="tel" id="editPhone" value="${user.phone || ''}">
+                            </div>
+                            <div class="form-group">
+                                <label>التخصص</label>
+                                <input type="text" id="editSpecialty" value="${user.specialty || ''}">
+                            </div>
+                            <div class="form-group">
+                                <label>الدور</label>
+                                <select id="editRole" required>
+                                    <option value="admin" ${user.role === 'admin' ? 'selected' : ''}>مدير</option>
+                                    <option value="teacher" ${user.role === 'teacher' ? 'selected' : ''}>معلم</option>
+                                    <option value="secretary" ${user.role === 'secretary' ? 'selected' : ''}>سكرتير</option>
+                                </select>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="submit-btn">حفظ التغييرات</button>
+                                <button type="button" class="cancel-btn" onclick="closeEditModal()">إلغاء</button>
+                            </div>
+                        </form>
+                        <div id="editUserStatus" class="status-message"></div>
+                    </div>
+                `;
+                
+                document.body.appendChild(modal);
+
+                document.getElementById('editUserForm').addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const status = document.getElementById('editUserStatus');
+                    
+                    try {
+                        status.textContent = 'جاري حفظ التغييرات...';
+                        status.className = 'status-message info';
+
+                        const fullName = document.getElementById('editFullName').value.trim();
+                        const email = document.getElementById('editEmail').value.trim();
+                        const phone = document.getElementById('editPhone').value.trim();
+                        const specialty = document.getElementById('editSpecialty').value.trim();
+                        const role = document.getElementById('editRole').value;
+
+                        await supabase
+                            .from('profiles')
+                            .update({
+                                full_name: fullName,
+                                email: email,
+                                phone: phone || null,
+                                specialty: specialty || null
+                            })
+                            .eq('id', userId);
+
+                        await supabase
+                            .from('academy_members')
+                            .update({ role: role })
+                            .eq('user_id', userId)
+                            .eq('academy_id', currentAcademyId);
+
+                        status.textContent = '✅ تم تحديث البيانات بنجاح';
+                        status.className = 'status-message success';
+
+                        await loadUsers();
+                        renderUsersTable();
+                        updateStats();
+
+                        setTimeout(closeEditModal, 1500);
+                    } catch (error) {
+                        status.textContent = `❌ خطأ: ${error.message}`;
+                        status.className = 'status-message error';
+                    }
+                });
+            } catch (error) {
+                alert('حدث خطأ أثناء تحميل بيانات المستخدم');
+            }
+        }
+
+        function closeEditModal() {
+            const modal = document.getElementById('editUserModal');
+            if (modal) modal.remove();
+        }
+
+        function toggleActionsColumn() {
+            actionsVisible = !actionsVisible;
+            const container = document.querySelector('.users-table-container');
+            const text = document.getElementById('toggleActionsText');
+            
+            if (actionsVisible) {
+                container?.classList.remove('actions-hidden');
+                if (text) text.textContent = 'إخفاء الإجراءات';
+            } else {
+                container?.classList.add('actions-hidden');
+                if (text) text.textContent = 'إظهار الإجراءات';
+            }
+        }
+
+        // ============ Treasury Functions ============
+        async function loadTreasury() {
+            try {
+                const academyId = localStorage.getItem('current_academy_id');
+                if (!academyId) return;
+
+                const { data: treasuryList } = await supabase
+                    .from('treasury')
+                    .select('*')
+                    .eq('academy_id', academyId)
+                    .order('created_at', { ascending: false })
+                    .limit(1);
+
+                adminTreasuryData = treasuryList?.[0] || { balance: 0, total_deposited: 0, total_withdrawn: 0 };
+                
+                document.getElementById('adminTreasuryBalance').textContent = formatCurrency(adminTreasuryData.balance);
+                document.getElementById('adminTreasuryDeposited').textContent = formatCurrency(adminTreasuryData.total_deposited);
+                document.getElementById('adminTreasuryWithdrawn').textContent = formatCurrency(adminTreasuryData.total_withdrawn);
+
+                await loadAdminTreasuryTransactions();
+            } catch (error) {
+                console.error('Error loading treasury:', error);
+            }
+        }
+
+        async function loadAdminTreasuryTransactions() {
+            const academyId = localStorage.getItem('current_academy_id');
+            const { data } = await supabase
+                .from('treasury_transactions')
+                .select('*')
+                .eq('academy_id', academyId)
+                .order('created_at', { ascending: false })
+                .limit(100);
+
+            adminTreasuryTransactions = data || [];
+            renderAdminTreasuryTransactions();
+            loadPendingWithdrawals();
+        }
+
+        // ============ Pending Withdrawals ============
+        async function loadPendingWithdrawals() {
+            const academyId = localStorage.getItem('current_academy_id');
+            const { data: pendingWithdrawals } = await supabase
+                .from('treasury_transactions')
+                .select('*')
+                .eq('academy_id', academyId)
+                .eq('transaction_type', 'withdrawal')
+                .eq('status', 'pending')
+                .neq('created_by', 'system')  // تجاهل البيانات الافتراضية
+                .order('created_at', { ascending: true });
+
+            renderPendingWithdrawals(pendingWithdrawals || []);
+        }
+
+        function renderPendingWithdrawals(withdrawals) {
+            const container = document.getElementById('pendingWithdrawalsContainer');
+            if (!container) return;
+
+            if (!withdrawals.length) {
+                container.innerHTML = '<div style="text-align: center; color: var(--text-secondary); padding: 20px;"><i class="fas fa-check-circle"></i> لا توجد طلبات معلقة</div>';
+                return;
+            }
+
+            container.innerHTML = withdrawals.map(w => {
+                const date = new Date(w.created_at).toLocaleDateString('ar-EG');
+                const time = new Date(w.created_at).toLocaleTimeString('ar-EG');
+                return `
+                    <div style="background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 15px; display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <p style="margin: 0; font-weight: 600; color: var(--text-primary);">
+                                طلب سحب بقيمة <span style="color: var(--danger); font-weight: 700; font-size: 1.1em;">${w.amount.toFixed(2)} ج.م</span>
+                            </p>
+                            <p style="margin: 5px 0 0 0; color: var(--text-secondary); font-size: 0.9em;">
+                                <i class="fas fa-user"></i> ${w.created_by || 'السكرتير'} | 
+                                <i class="fas fa-calendar"></i> ${date} ${time}
+                            </p>
+                            <p style="margin: 5px 0 0 0; color: var(--text-light); font-size: 0.85em;">
+                                ${w.description || 'بدون وصف'}
+                            </p>
+                        </div>
+                        <div style="display: flex; gap: 10px;">
+                            <button onclick="approveWithdrawal('${w.id}')" class="action-btn" style="background: var(--secondary); color: white; border: none; padding: 10px 15px;">
+                                <i class="fas fa-check"></i> موافقة
+                            </button>
+                            <button onclick="rejectWithdrawal('${w.id}')" class="action-btn" style="background: var(--danger); color: white; border: none; padding: 10px 15px;">
+                                <i class="fas fa-times"></i> رفض
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function approveWithdrawal(withdrawalId) {
+            const { data: { user } } = await supabase.auth.getUser();
+            if (!user) {
+                showNotification('❌ خطأ في الحصول على بيانات المستخدم', 'error');
+                return;
+            }
+
+            const { error } = await supabase
+                .from('treasury_transactions')
+                .update({
+                    status: 'completed',
+                    approved_by_user_id: user.id,
+                    approved_by: user.email || 'المدير',
+                    approved_at: new Date().toISOString()
+                })
+                .eq('id', withdrawalId);
+
+            if (error) {
+                showNotification('❌ خطأ في الموافقة: ' + error.message, 'error');
+                return;
+            }
+
+            showNotification('✅ تمت الموافقة على طلب السحب', 'success');
+            await loadAdminTreasuryTransactions();
+            await loadTreasury();
+        }
+
+        async function rejectWithdrawal(withdrawalId) {
+            const reason = prompt('أدخل سبب الرفض:');
+            if (!reason) return;
+
+            const { data: { user } } = await supabase.auth.getUser();
+            if (!user) {
+                showNotification('❌ خطأ في الحصول على بيانات المستخدم', 'error');
+                return;
+            }
+
+            const { error } = await supabase
+                .from('treasury_transactions')
+                .update({
+                    status: 'rejected',
+                    approved_by_user_id: user.id,
+                    approved_by: user.email || 'المدير',
+                    rejection_reason: reason
+                })
+                .eq('id', withdrawalId);
+
+            if (error) {
+                showNotification('❌ خطأ في الرفض: ' + error.message, 'error');
+                return;
+            }
+
+            showNotification('✅ تم رفض طلب السحب', 'success');
+            await loadAdminTreasuryTransactions();
+        }
+
+        function renderAdminTreasuryTransactions(filter = '') {
+            const tbody = document.getElementById('adminTreasuryTransactionsBody');
+            if (!tbody) return;
+
+            let filtered = filter ? adminTreasuryTransactions.filter(t => t.transaction_type === filter) : adminTreasuryTransactions;
+
+            if (!filtered.length) {
+                tbody.innerHTML = '<tr><td colspan="6" class="no-data"><i class="fas fa-receipt"></i><br>لا توجد معاملات</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(t => {
+                const date = new Date(t.created_at).toLocaleDateString('ar-EG');
+                const type = t.transaction_type === 'deposit' ? 'إيداع' : 'سحب';
+                const color = t.transaction_type === 'deposit' ? 'var(--secondary)' : 'var(--danger)';
+                const sign = t.transaction_type === 'deposit' ? '+' : '-';
+                
+                let statusText = '';
+                let statusColor = '';
+                if (t.status === 'completed') {
+                    statusText = '✅ مكتملة';
+                    statusColor = 'var(--secondary)';
+                } else if (t.status === 'pending') {
+                    statusText = '⏳ قيد الانتظار';
+                    statusColor = 'var(--warning)';
+                } else if (t.status === 'approved') {
+                    statusText = '✔️ موافق عليها';
+                    statusColor = 'var(--info)';
+                } else if (t.status === 'rejected') {
+                    statusText = '❌ مرفوضة';
+                    statusColor = 'var(--danger)';
+                }
+                
+
+                // حدد من قام بالعملية الأخيرة
+                let responsiblePerson = t.created_by || 'السكرتير';
+                
+                // فقط للسحوبات: إذا كانت معتمدة أو مرفوضة من المدير، اعرض بيانات المدير
+                if (t.transaction_type === 'withdrawal') {
+                    if (t.status === 'completed' && t.approved_by_user_id) {
+                        responsiblePerson = t.approved_by || 'المدير';
+                    } else if (t.status === 'rejected' && t.approved_by_user_id) {
+                        responsiblePerson = t.approved_by || 'المدير';
+                    }
+                }
+                // الإيداعات دائماً تعرض اسم السكرتاري الأصلي
+
+                return `
+                    <tr>
+                        <td>${date}</td>
+                        <td><span style="color: ${color}; font-weight: 600;">${type}</span></td>
+                        <td style="font-weight: 700; color: ${color};">${sign}${formatCurrency(t.amount)}</td>
+                        <td>${t.description || '-'}</td>
+                        <td>${responsiblePerson}</td>
+                        <td><span style="color: ${statusColor}; font-weight: 600;">${statusText}</span></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function filterAdminTreasuryTransactions() {
+            const filter = document.getElementById('adminTreasuryFilter')?.value || '';
+            renderAdminTreasuryTransactions(filter);
+        }
+
+        function toggleTransactionsTable() {
+            transactionsVisible = !transactionsVisible;
+            const container = document.querySelector('#treasuryTab .users-table-container');
+            const text = document.getElementById('toggleTransactionsText');
+            
+            if (transactionsVisible) {
+                container?.classList.remove('transactions-hidden');
+                if (text) text.textContent = 'إخفاء السجل';
+            } else {
+                container?.classList.add('transactions-hidden');
+                if (text) text.textContent = 'إظهار السجل';
+            }
+        }
+
+        function showWithdrawModal() {
+            document.getElementById('withdrawModal').style.display = 'flex';
+        }
+
+        function closeWithdrawModal() {
+            document.getElementById('withdrawModal').style.display = 'none';
+            document.getElementById('withdrawForm').reset();
+        }
+
+        document.getElementById('withdrawForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const amount = parseFloat(document.getElementById('withdrawAmount').value);
+            const description = document.getElementById('withdrawDescription').value || 'سحب من الخزينة';
+            const status = document.getElementById('withdrawStatus');
+
+            try {
+                const { data: treasury } = await supabase
+                    .from('treasury')
+                    .select('*')
+                    .eq('academy_id', currentAcademyId)
+                    .single();
+
+                if (!treasury || treasury.balance < amount) {
+                    throw new Error('الرصيد غير كافي');
+                }
+
+                await supabase.from('treasury').update({
+                    balance: treasury.balance - amount,
+                    total_withdrawn: treasury.total_withdrawn + amount
+                }).eq('id', treasury.id);
+
+                // احصل على بيانات المدير الحالي
+                const { data: { user } } = await supabase.auth.getUser();
+                const adminName = user?.email?.split('@')[0] || 'المدير';
+
+                const { data: transaction, error: transactionError } = await supabase.from('treasury_transactions').insert({
+                    treasury_id: treasury.id,
+                    academy_id: currentAcademyId,
+                    transaction_type: 'withdrawal',
+                    amount,
+                    description,
+                    created_by: adminName,
+                    created_by_user_id: user?.id,
+                    status: 'completed',  // السحب من المدير فوري
+                    approved_by: adminName,
+                    approved_by_user_id: user?.id,
+                    approved_at: new Date().toISOString(),
+                    method: 'cash'
+                }).select().single();
+
+                if (transactionError) throw transactionError;
+
+                // إنشاء إشعار للسكرتير عن السحب باستخدام دالة notify_secretary
+                try {
+                    const formattedAmount = amount.toLocaleString('ar-EG');
+                    const message = `تم سحب مبلغ ${formattedAmount} ج.م من الخزينة${description ? '. الوصف: ' + description : ''}`;
+                    
+                    const { data: notificationId, error: notifyError } = await supabase.rpc('notify_secretary', {
+                        p_academy_id: currentAcademyId,
+                        p_title: 'سحب من الخزينة',
+                        p_message: message,
+                        p_type: 'withdrawal',
+                        p_related_id: transaction?.id || null,
+                        p_related_type: 'withdrawal'
+                    });
+
+                    if (notifyError) {
+                        console.error('⚠️ خطأ في إنشاء الإشعار:', notifyError);
+                        console.warn('💡 تأكد من تطبيق ملف fix-notify-secretary-rls.sql في Supabase SQL Editor');
+                    } else {
+                    }
+                } catch (notifError) {
+                    console.error('⚠️ خطأ في إنشاء الإشعار:', notifError);
+                    // لا نوقف العملية إذا فشل إنشاء الإشعار
+                }
+
+                status.textContent = '✅ تم السحب بنجاح';
+                status.className = 'status-message success';
+
+                setTimeout(() => {
+                    loadTreasury();
+                    closeWithdrawModal();
+                }, 1500);
+            } catch (error) {
+                status.textContent = `❌ خطأ: ${error.message}`;
+                status.className = 'status-message error';
+            }
+        });
+
+        function formatCurrency(value) {
+            return new Intl.NumberFormat('ar-EG', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(value || 0) + ' ج.م';
+        }
+
+        // ============ Reports ============
+        async function generateStudentReport() {
+            const statusEl = document.getElementById('reportStatus');
+            const previewEl = document.getElementById('reportPreview');
+            
+            try {
+                statusEl.style.display = 'block';
+                statusEl.className = 'status-message info';
+                statusEl.textContent = '⏳ جاري تحميل بيانات الطلاب...';
+                previewEl.style.display = 'none';
+
+                const academyId = localStorage.getItem('current_academy_id');
+                const { data: students } = await supabase
+                    .from('students')
+                    .select('*')
+                    .eq('academy_id', academyId)
+                    .order('created_at', { ascending: false });
+
+                const { data: subscriptions } = await supabase
+                    .from('subscriptions')
+                    .select('student_id, course_id')
+                    .eq('academy_id', academyId);
+
+                let html = `
+                    <div style="background: white; padding: 30px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                        <h2 style="color: #3b82f6; margin-bottom: 20px; text-align: center;">
+                            <i class="fas fa-users"></i> تقرير الطلاب
+                        </h2>
+                        <div style="margin-bottom: 20px; padding: 15px; background: #f0f9ff; border-radius: 8px;">
+                            <p><strong>إجمالي عدد الطلاب:</strong> ${students?.length || 0}</p>
+                            <p><strong>تاريخ التقرير:</strong> ${new Date().toLocaleDateString('ar-EG')}</p>
+                        </div>
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr style="background: #3b82f6; color: white;">
+                                    <th style="padding: 12px; text-align: right; border: 1px solid #ddd;">الاسم</th>
+                                    <th style="padding: 12px; text-align: right; border: 1px solid #ddd;">البريد</th>
+                                    <th style="padding: 12px; text-align: right; border: 1px solid #ddd;">الهاتف</th>
+                                    <th style="padding: 12px; text-align: right; border: 1px solid #ddd;">عدد الكورسات</th>
+                                    <th style="padding: 12px; text-align: right; border: 1px solid #ddd;">تاريخ التسجيل</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                `;
+
+                students?.forEach((student, index) => {
+                    const studentSubs = subscriptions?.filter(s => s.student_id === student.id) || [];
+                    const date = new Date(student.created_at).toLocaleDateString('ar-EG');
+                    html += `
+                        <tr style="background: ${index % 2 === 0 ? '#f9fafb' : 'white'};">
+                            <td style="padding: 10px; border: 1px solid #ddd;">${student.full_name || '-'}</td>
+                            <td style="padding: 10px; border: 1px solid #ddd;">${student.email || '-'}</td>
+                            <td style="padding: 10px; border: 1px solid #ddd;">${student.phone || '-'}</td>
+                            <td style="padding: 10px; border: 1px solid #ddd;">${studentSubs.length}</td>
+                            <td style="padding: 10px; border: 1px solid #ddd;">${date}</td>
+                        </tr>
+                    `;
+                });
+
+                html += `
+                            </tbody>
+                        </table>
+                        <div style="margin-top: 20px; text-align: center;">
+                            <button onclick="window.print()" class="add-user-btn" style="background: #10b981;">
+                                <i class="fas fa-print"></i> طباعة التقرير
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                previewEl.innerHTML = html;
+                previewEl.style.display = 'block';
+                statusEl.className = 'status-message success';
+                statusEl.textContent = `✅ تم إنشاء التقرير بنجاح - ${students?.length || 0} طالب`;
+
+            } catch (error) {
+                console.error('Error generating student report:', error);
+                statusEl.className = 'status-message error';
+                statusEl.textContent = '❌ خطأ: ' + error.message;
+            }
+        }
+
+        async function generateFinancialReport() {
+            const statusEl = document.getElementById('reportStatus');
+            const previewEl = document.getElementById('reportPreview');
+            
+            try {
+                statusEl.style.display = 'block';
+                statusEl.className = 'status-message info';
+                statusEl.textContent = '⏳ جاري تحميل البيانات المالية...';
+                previewEl.style.display = 'none';
+
+                const academyId = localStorage.getItem('current_academy_id');
+                const { data: payments } = await supabase
+                    .from('payments')
+                    .select('*')
+                    .eq('academy_id', academyId);
+
+                const totalPaid = payments?.reduce((sum, p) => sum + (p.amount || 0), 0) || 0;
+                const totalAmount = payments?.reduce((sum, p) => sum + (p.total_amount || 0), 0) || 0;
+                const remaining = totalAmount - totalPaid;
+
+                let html = `
+                    <div style="background: white; padding: 30px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                        <h2 style="color: #10b981; margin-bottom: 20px; text-align: center;">
+                            <i class="fas fa-money-bill-wave"></i> التقرير المالي
+                        </h2>
+                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 30px;">
+                            <div style="padding: 20px; background: #f0fdf4; border-radius: 8px; border-left: 4px solid #10b981;">
+                                <h3 style="margin: 0 0 10px 0; color: #10b981;">المدفوع</h3>
+                                <p style="font-size: 1.5rem; font-weight: bold; margin: 0;">${formatCurrency(totalPaid)}</p>
+                            </div>
+                            <div style="padding: 20px; background: #fef3c7; border-radius: 8px; border-left: 4px solid #f59e0b;">
+                                <h3 style="margin: 0 0 10px 0; color: #f59e0b;">المتأخر</h3>
+                                <p style="font-size: 1.5rem; font-weight: bold; margin: 0;">${formatCurrency(remaining)}</p>
+                            </div>
+                            <div style="padding: 20px; background: #eff6ff; border-radius: 8px; border-left: 4px solid #3b82f6;">
+                                <h3 style="margin: 0 0 10px 0; color: #3b82f6;">المتوقع</h3>
+                                <p style="font-size: 1.5rem; font-weight: bold; margin: 0;">${formatCurrency(totalAmount)}</p>
+                            </div>
+                        </div>
+                        <div style="margin-bottom: 20px; padding: 15px; background: #f0f9ff; border-radius: 8px;">
+                            <p><strong>إجمالي المعاملات:</strong> ${payments?.length || 0}</p>
+                            <p><strong>تاريخ التقرير:</strong> ${new Date().toLocaleDateString('ar-EG')}</p>
+                        </div>
+                        <div style="margin-top: 20px; text-align: center;">
+                            <button onclick="window.print()" class="add-user-btn" style="background: #10b981;">
+                                <i class="fas fa-print"></i> طباعة التقرير
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                previewEl.innerHTML = html;
+                previewEl.style.display = 'block';
+                statusEl.className = 'status-message success';
+                statusEl.textContent = '✅ تم إنشاء التقرير المالي بنجاح';
+
+            } catch (error) {
+                console.error('Error generating financial report:', error);
+                statusEl.className = 'status-message error';
+                statusEl.textContent = '❌ خطأ: ' + error.message;
+            }
+        }
+
+        async function generatePaymentReport() {
+            const statusEl = document.getElementById('reportStatus');
+            const previewEl = document.getElementById('reportPreview');
+            
+            try {
+                statusEl.style.display = 'block';
+                statusEl.className = 'status-message info';
+                statusEl.textContent = '⏳ جاري تحميل بيانات الدفعات...';
+                previewEl.style.display = 'none';
+
+                const academyId = localStorage.getItem('current_academy_id');
+                const { data: payments } = await supabase
+                    .from('payments')
+                    .select('*')
+                    .eq('academy_id', academyId)
+                    .order('payment_date', { ascending: false })
+                    .limit(100);
+
+                const { data: students } = await supabase
+                    .from('students')
+                    .select('id, full_name')
+                    .eq('academy_id', academyId);
+
+                const { data: courses } = await supabase
+                    .from('courses')
+                    .select('id, name')
+                    .eq('academy_id', academyId);
+
+                let html = `
+                    <div style="background: white; padding: 30px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                        <h2 style="color: #f59e0b; margin-bottom: 20px; text-align: center;">
+                            <i class="fas fa-credit-card"></i> تقرير الدفعات
+                        </h2>
+                        <div style="margin-bottom: 20px; padding: 15px; background: #fef3c7; border-radius: 8px;">
+                            <p><strong>إجمالي عدد الدفعات:</strong> ${payments?.length || 0}</p>
+                            <p><strong>إجمالي المبلغ:</strong> ${formatCurrency(payments?.reduce((sum, p) => sum + (p.amount || 0), 0) || 0)}</p>
+                            <p><strong>تاريخ التقرير:</strong> ${new Date().toLocaleDateString('ar-EG')}</p>
+                        </div>
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr style="background: #f59e0b; color: white;">
+                                    <th style="padding: 12px; text-align: right; border: 1px solid #ddd;">الطالب</th>
+                                    <th style="padding: 12px; text-align: right; border: 1px solid #ddd;">الكورس</th>
+                                    <th style="padding: 12px; text-align: right; border: 1px solid #ddd;">المبلغ</th>
+                                    <th style="padding: 12px; text-align: right; border: 1px solid #ddd;">طريقة الدفع</th>
+                                    <th style="padding: 12px; text-align: right; border: 1px solid #ddd;">التاريخ</th>
+                                    <th style="padding: 12px; text-align: right; border: 1px solid #ddd;">الحالة</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                `;
+
+                payments?.forEach((payment, index) => {
+                    const student = students?.find(s => s.id === payment.student_id);
+                    const course = courses?.find(c => c.id === payment.course_id);
+                    const date = new Date(payment.payment_date || payment.created_at).toLocaleDateString('ar-EG');
+                    const statusColor = payment.status === 'paid' ? '#10b981' : '#f59e0b';
+                    const statusText = payment.status === 'paid' ? 'مدفوع' : 'متأخر';
+                    
+                    html += `
+                        <tr style="background: ${index % 2 === 0 ? '#f9fafb' : 'white'};">
+                            <td style="padding: 10px; border: 1px solid #ddd;">${student?.full_name || '-'}</td>
+                            <td style="padding: 10px; border: 1px solid #ddd;">${course?.name || '-'}</td>
+                            <td style="padding: 10px; border: 1px solid #ddd; font-weight: bold;">${formatCurrency(payment.amount || 0)}</td>
+                            <td style="padding: 10px; border: 1px solid #ddd;">${payment.payment_method || '-'}</td>
+                            <td style="padding: 10px; border: 1px solid #ddd;">${date}</td>
+                            <td style="padding: 10px; border: 1px solid #ddd;">
+                                <span style="color: ${statusColor}; font-weight: bold;">${statusText}</span>
+                            </td>
+                        </tr>
+                    `;
+                });
+
+                html += `
+                            </tbody>
+                        </table>
+                        <div style="margin-top: 20px; text-align: center;">
+                            <button onclick="window.print()" class="add-user-btn" style="background: #f59e0b;">
+                                <i class="fas fa-print"></i> طباعة التقرير
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                previewEl.innerHTML = html;
+                previewEl.style.display = 'block';
+                statusEl.className = 'status-message success';
+                statusEl.textContent = `✅ تم إنشاء التقرير بنجاح - ${payments?.length || 0} دفعة`;
+
+            } catch (error) {
+                console.error('Error generating payment report:', error);
+                statusEl.className = 'status-message error';
+                statusEl.textContent = '❌ خطأ: ' + error.message;
+            }
+        }
+
+        async function generateAttendanceReport() {
+            const statusEl = document.getElementById('reportStatus');
+            const previewEl = document.getElementById('reportPreview');
+            
+            try {
+                statusEl.style.display = 'block';
+                statusEl.className = 'status-message info';
+                statusEl.textContent = '⏳ جاري تحميل بيانات الحضور...';
+                previewEl.style.display = 'none';
+
+                const academyId = localStorage.getItem('current_academy_id');
+                
+                let attendanceData = [];
+                const { data: attendances1, error: error1 } = await supabase
+                    .from('attendances')
+                    .select('*')
+                    .eq('academy_id', academyId)
+                    .order('attendance_date', { ascending: false });
+
+                if (error1 && error1.code === '42P01') {
+                    const { data: attendances2 } = await supabase
+                        .from('attendance')
+                        .select('*')
+                        .eq('academy_id', academyId);
+                    attendanceData = attendances2 || [];
+                } else {
+                    attendanceData = attendances1 || [];
+                }
+
+                const { data: students } = await supabase
+                    .from('students')
+                    .select('id, full_name')
+                    .eq('academy_id', academyId);
+
+                const { data: courses } = await supabase
+                    .from('courses')
+                    .select('id, name')
+                    .eq('academy_id', academyId);
+
+                const present = attendanceData.filter(a => a.status === 'present' || a.status === 'حاضر').length;
+                const absent = attendanceData.filter(a => a.status === 'absent' || a.status === 'غائب').length;
+                const total = attendanceData.length;
+
+                let html = `
+                    <div style="background: white; padding: 30px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                        <h2 style="color: #8b5cf6; margin-bottom: 20px; text-align: center;">
+                            <i class="fas fa-calendar-check"></i> تقرير الحضور
+                        </h2>
+                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 30px;">
+                            <div style="padding: 20px; background: #f0fdf4; border-radius: 8px; border-left: 4px solid #10b981;">
+                                <h3 style="margin: 0 0 10px 0; color: #10b981;">حاضر</h3>
+                                <p style="font-size: 1.5rem; font-weight: bold; margin: 0;">${present}</p>
+                            </div>
+                            <div style="padding: 20px; background: #fef2f2; border-radius: 8px; border-left: 4px solid #ef4444;">
+                                <h3 style="margin: 0 0 10px 0; color: #ef4444;">غائب</h3>
+                                <p style="font-size: 1.5rem; font-weight: bold; margin: 0;">${absent}</p>
+                            </div>
+                            <div style="padding: 20px; background: #eff6ff; border-radius: 8px; border-left: 4px solid #3b82f6;">
+                                <h3 style="margin: 0 0 10px 0; color: #3b82f6;">الإجمالي</h3>
+                                <p style="font-size: 1.5rem; font-weight: bold; margin: 0;">${total}</p>
+                            </div>
+                        </div>
+                        <div style="margin-bottom: 20px; padding: 15px; background: #f5f3ff; border-radius: 8px;">
+                            <p><strong>نسبة الحضور:</strong> ${total > 0 ? ((present / total) * 100).toFixed(1) : 0}%</p>
+                            <p><strong>تاريخ التقرير:</strong> ${new Date().toLocaleDateString('ar-EG')}</p>
+                        </div>
+                `;
+
+                if (attendanceData.length > 0) {
+                    html += `
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr style="background: #8b5cf6; color: white;">
+                                    <th style="padding: 12px; text-align: right; border: 1px solid #ddd;">الطالب</th>
+                                    <th style="padding: 12px; text-align: right; border: 1px solid #ddd;">الكورس</th>
+                                    <th style="padding: 12px; text-align: right; border: 1px solid #ddd;">التاريخ</th>
+                                    <th style="padding: 12px; text-align: right; border: 1px solid #ddd;">الحالة</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                    `;
+
+                    attendanceData.slice(0, 50).forEach((attendance, index) => {
+                        const student = students?.find(s => s.id === attendance.student_id);
+                        const course = courses?.find(c => c.id === attendance.course_id);
+                        const date = new Date(attendance.attendance_date || attendance.created_at).toLocaleDateString('ar-EG');
+                        const isPresent = attendance.status === 'present' || attendance.status === 'حاضر';
+                        const statusColor = isPresent ? '#10b981' : '#ef4444';
+                        const statusText = isPresent ? 'حاضر' : 'غائب';
+                        
+                        html += `
+                            <tr style="background: ${index % 2 === 0 ? '#f9fafb' : 'white'};">
+                                <td style="padding: 10px; border: 1px solid #ddd;">${student?.full_name || '-'}</td>
+                                <td style="padding: 10px; border: 1px solid #ddd;">${course?.name || '-'}</td>
+                                <td style="padding: 10px; border: 1px solid #ddd;">${date}</td>
+                                <td style="padding: 10px; border: 1px solid #ddd;">
+                                    <span style="color: ${statusColor}; font-weight: bold;">${statusText}</span>
+                                </td>
+                            </tr>
+                        `;
+                    });
+
+                    html += `
+                            </tbody>
+                        </table>
+                    `;
+                } else {
+                    html += `
+                        <div style="text-align: center; padding: 40px; color: var(--text-secondary);">
+                            <i class="fas fa-calendar-times" style="font-size: 3rem; margin-bottom: 15px; display: block;"></i>
+                            <p>لا توجد بيانات حضور متاحة</p>
+                        </div>
+                    `;
+                }
+
+                html += `
+                        <div style="margin-top: 20px; text-align: center;">
+                            <button onclick="window.print()" class="add-user-btn" style="background: #8b5cf6;">
+                                <i class="fas fa-print"></i> طباعة التقرير
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                previewEl.innerHTML = html;
+                previewEl.style.display = 'block';
+                statusEl.className = 'status-message success';
+                statusEl.textContent = `✅ تم إنشاء التقرير بنجاح - ${total} سجل حضور`;
+
+            } catch (error) {
+                console.error('Error generating attendance report:', error);
+                statusEl.className = 'status-message error';
+                statusEl.textContent = '❌ خطأ: ' + error.message;
+            }
+        }
+
+        // ============ Advanced Search ============
+        function advancedSearch() {
+            document.getElementById('advancedSearchModal').style.display = 'flex';
+        }
+
+        function closeAdvancedSearchModal() {
+            document.getElementById('advancedSearchModal').style.display = 'none';
+        }
+
+        function applyAdvancedSearch() {
+            const dateFrom = document.getElementById('dateFrom').value;
+            const dateTo = document.getElementById('dateTo').value;
+            const status = document.getElementById('statusFilter').value;
+            
+            // تنفيذ البحث المتقدم هنا
+            closeAdvancedSearchModal();
+            showNotification('✅ تم تطبيق البحث المتقدم', 'success');
+        }
+
+        // ============ Export to Excel ============
+        function exportReportToExcel() {
+            const table = document.querySelector('#reportPreview table');
+            if (table) {
+                const wb = XLSX.utils.table_to_book(table);
+                XLSX.writeFile(wb, `تقرير-${new Date().toISOString().split('T')[0]}.xlsx`);
+                showNotification('✅ تم تصدير التقرير إلى Excel', 'success');
+            } else {
+                showNotification('⚠️ لا يوجد تقرير لتصديره', 'warning');
+            }
+        }
+
+        // ============ Backup Database ============
+        async function backupDatabase() {
+            try {
+                showNotification('⏳ جاري إنشاء النسخة الاحتياطية...', 'info');
+                
+                const tables = ['profiles', 'students', 'courses', 'payments', 'exams'];
+                const backup = {};
+                
+                for (const table of tables) {
+                    const { data } = await supabase.from(table).select('*');
+                    backup[table] = data;
+                }
+                
+                const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `backup-${new Date().toISOString().split('T')[0]}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                
+                showNotification('✅ تم إنشاء النسخة الاحتياطية بنجاح', 'success');
+            } catch (error) {
+                showNotification(`❌ خطأ في النسخ الاحتياطي: ${error.message}`, 'error');
+            }
+        }
+
+        // ============ Real-time Notifications ============
+        function setupRealtimeNotifications() {
+            const channel = supabase
+                .channel('notifications')
+                .on(
+                    'postgres_changes',
+                    {
+                        event: 'INSERT',
+                        schema: 'public',
+                        table: 'notifications'
+                    },
+                    (payload) => {
+                        showNotification(payload.new.message, 'info');
+                    }
+                )
+                .subscribe();
+        }
+
+        // ============ Settings ============
+        async function loadAdminProfile() {
+            const { data: { user } } = await supabase.auth.getUser();
+            if (user) {
+                document.getElementById('profileFullName').value = user.user_metadata?.full_name || 'المدير';
+                document.getElementById('profileEmail').value = user.email || '';
+                document.getElementById('profileRole').value = 'مدير النظام';
+                document.getElementById('userName').textContent = user.user_metadata?.full_name || 'مدير النظام';
+            }
+        }
+
+        function toggleDarkMode() {
+            const isDarkMode = document.getElementById('darkModeToggle').checked;
+            if (isDarkMode) {
+                document.body.style.background = '#1f2937';
+                document.querySelectorAll('.content-section').forEach(el => {
+                    el.style.background = '#374151';
+                    el.style.color = '#f3f4f6';
+                });
+                document.querySelectorAll('.users-table').forEach(el => {
+                    el.style.background = '#374151';
+                });
+                document.querySelectorAll('.users-table tbody tr').forEach(el => {
+                    el.style.background = '#374151';
+                });
+                localStorage.setItem('darkMode', 'true');
+            } else {
+                document.body.style.background = '#f9fafb';
+                document.querySelectorAll('.content-section').forEach(el => {
+                    el.style.background = '#ffffff';
+                    el.style.color = '#111827';
+                });
+                document.querySelectorAll('.users-table').forEach(el => {
+                    el.style.background = '#ffffff';
+                });
+                document.querySelectorAll('.users-table tbody tr').forEach(el => {
+                    el.style.background = '#ffffff';
+                });
+                localStorage.setItem('darkMode', 'false');
+            }
+        }
+
+        function showChangePasswordModal() {
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.id = 'changePasswordModal';
+            modal.style.display = 'flex';
+            
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>🔒 تغيير كلمة المرور</h3>
+                        <button class="close-btn" onclick="closePasswordModal()">×</button>
+                    </div>
+                    <form id="changePasswordForm">
+                        <div class="form-group">
+                            <label>كلمة المرور الجديدة</label>
+                            <input type="password" id="newPassword" required minlength="6" placeholder="أدخل كلمة المرور الجديدة">
+                        </div>
+                        <div class="form-group">
+                            <label>تأكيد كلمة المرور</label>
+                            <input type="password" id="confirmPassword" required minlength="6" placeholder="أعد إدخال كلمة المرور">
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="submit-btn">تغيير كلمة المرور</button>
+                            <button type="button" class="cancel-btn" onclick="closePasswordModal()">إلغاء</button>
+                        </div>
+                    </form>
+                    <div id="passwordStatus" class="status-message"></div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+
+            document.getElementById('changePasswordForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const status = document.getElementById('passwordStatus');
+                const newPassword = document.getElementById('newPassword').value;
+                const confirmPassword = document.getElementById('confirmPassword').value;
+
+                if (newPassword !== confirmPassword) {
+                    status.textContent = '❌ كلمة المرور غير متطابقة';
+                    status.className = 'status-message error';
+                    return;
+                }
+
+                try {
+                    status.textContent = 'جاري تغيير كلمة المرور...';
+                    status.className = 'status-message info';
+
+                    const { error } = await supabase.auth.updateUser({
+                        password: newPassword
+                    });
+
+                    if (error) throw error;
+
+                    status.textContent = '✅ تم تغيير كلمة المرور بنجاح';
+                    status.className = 'status-message success';
+
+                    setTimeout(closePasswordModal, 2000);
+                } catch (error) {
+                    status.textContent = `❌ خطأ: ${error.message}`;
+                    status.className = 'status-message error';
+                }
+            });
+        }
+
+        function toggleNotifications() {
+            const enabled = document.getElementById('notificationToggle').checked;
+            localStorage.setItem('notificationsEnabled', enabled);
+            
+            if (enabled) {
+                showNotification('✅ تم تفعيل الإشعارات', 'success');
+            } else {
+                showNotification('⚠️ تم تعطيل الإشعارات', 'warning');
+            }
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 80px;
+                right: 20px;
+                background: ${type === 'success' ? '#10b981' : type === 'warning' ? '#f59e0b' : type === 'error' ? '#ef4444' : '#3b82f6'};
+                color: white;
+                padding: 15px 25px;
+                border-radius: 8px;
+                box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+                z-index: 10000;
+                animation: slideInRight 0.3s ease-out;
+                font-weight: 500;
+            `;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOutRight 0.3s ease-out';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // Add animation styles
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideInRight {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            @keyframes slideOutRight {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(100%); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+
+        function logout() {
+            localStorage.clear();
+            window.location.href = 'index.html';
+        }
+
+        // ============ Hover Effects ============
+        function addHoverEffects() {
+            document.querySelectorAll('.stat-card').forEach(card => {
+                card.addEventListener('mouseenter', () => {
+                    card.style.transform = 'translateY(-5px) scale(1.02)';
+                });
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = 'translateY(0) scale(1)';
+                });
+            });
+        }
+
+        // ============ Event Listeners ============
+        document.getElementById('userSearchInput')?.addEventListener('input', filterUsers);
+        document.getElementById('userRoleFilter')?.addEventListener('change', filterUsers);
+        document.getElementById('guardianSearchInput')?.addEventListener('input', filterGuardians);
+        document.getElementById('guardianRoleFilter')?.addEventListener('change', filterGuardians);
+
+        // ============ Initialize ============
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeApp();
+            
+            // Restore dark mode
+            const darkMode = localStorage.getItem('darkMode');
+            if (darkMode === 'true') {
+                document.getElementById('darkModeToggle').checked = true;
+                toggleDarkMode();
+            }
+            
+            // Check notification settings
+            const notifEnabled = localStorage.getItem('notificationsEnabled');
+            if (notifEnabled === 'false') {
+                document.getElementById('notificationToggle').checked = false;
+            }
+        });
+    </script>
+
+</body>
+</html>

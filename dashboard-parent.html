@@ -1,0 +1,2484 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co http://localhost:* http://127.0.0.1:* https://cdn.jsdelivr.net; img-src 'self' data: https:; font-src 'self' https:; frame-src 'self';">
+    <title>بوابة ولي الأمر - نظام إدارة الأكاديمية</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <style>
+        :root {
+            /* ============================================
+               DARK MODE (DEFAULT)
+            ============================================ */
+            --primary: #3B82F6;
+            --primary-dark: #1E40AF;
+            --primary-light: rgba(59, 130, 246, 0.15);
+            --primary-glow: rgba(59, 130, 246, 0.3);
+
+            --secondary: #10B981;
+            --secondary-light: rgba(16, 185, 129, 0.15);
+            --secondary-glow: rgba(16, 185, 129, 0.3);
+
+            --success: #06B6D4;
+            --success-light: rgba(6, 182, 212, 0.15);
+
+            --warning: #F59E0B;
+            --warning-light: rgba(245, 158, 11, 0.15);
+            --warning-glow: rgba(245, 158, 11, 0.3);
+
+            --danger: #EF4444;
+            --danger-light: rgba(239, 68, 68, 0.15);
+            --danger-glow: rgba(239, 68, 68, 0.3);
+
+            --info: #8B5CF6;
+            --info-light: rgba(139, 92, 246, 0.15);
+            
+            --accent: #EC4899;
+            --accent-light: rgba(236, 72, 153, 0.15);
+            
+            --teal: #14B8A6;
+            --teal-light: rgba(20, 184, 166, 0.15);
+            
+            --violet: #A855F7;
+            --violet-light: rgba(168, 85, 247, 0.15);
+
+            /* Dark Theme Backgrounds */
+            --bg-primary: #0F172A;
+            --bg-secondary: #1E293B;
+            --bg-tertiary: #334155;
+            --bg-card: #1A2235;
+            --bg-hover: #1E293B;
+            --bg-accent: #1F2937;
+            
+            /* Text Colors - Dark Theme */
+            --text-primary: #F8FAFC;
+            --text-secondary: #CBD5E1;
+            --text-light: #94A3B8;
+            --text-muted: #64748B;
+            
+            /* Borders & Shadows */
+            --border: rgba(226, 232, 240, 0.12);
+            --border-light: rgba(226, 232, 240, 0.06);
+            --border-accent: rgba(59, 130, 246, 0.2);
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.5);
+            --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.6);
+            --shadow-glow: 0 0 24px rgba(59, 130, 246, 0.35);
+            
+            /* Layout */
+            --radius-sm: 10px;
+            --radius-md: 14px;
+            --radius-lg: 18px;
+        }
+
+        /* ============================================
+           LIGHT MODE
+        ============================================ */
+        body.light-mode {
+            --primary: #2563EB;
+            --primary-dark: #1E40AF;
+            --primary-light: rgba(37, 99, 235, 0.1);
+            --primary-glow: rgba(37, 99, 235, 0.2);
+
+            --secondary: #059669;
+            --secondary-light: rgba(5, 150, 105, 0.1);
+            --secondary-glow: rgba(5, 150, 105, 0.2);
+
+            --success: #0891B2;
+            --success-light: rgba(8, 145, 178, 0.1);
+
+            --warning: #D97706;
+            --warning-light: rgba(217, 119, 6, 0.1);
+            --warning-glow: rgba(217, 119, 6, 0.2);
+
+            --danger: #DC2626;
+            --danger-light: rgba(220, 38, 38, 0.1);
+            --danger-glow: rgba(220, 38, 38, 0.2);
+
+            --info: #7C3AED;
+            --info-light: rgba(124, 58, 237, 0.1);
+            
+            --accent: #DB2777;
+            --accent-light: rgba(219, 39, 119, 0.1);
+            
+            --teal: #0D9488;
+            --teal-light: rgba(13, 148, 136, 0.1);
+            
+            --violet: #9333EA;
+            --violet-light: rgba(147, 51, 234, 0.1);
+
+            /* Light Theme Backgrounds */
+            --bg-primary: #FAFAFA;
+            --bg-secondary: #F3F4F6;
+            --bg-tertiary: #E5E7EB;
+            --bg-card: #FFFFFF;
+            --bg-hover: #F3F4F6;
+            --bg-accent: #F0F0F0;
+            
+            /* Text Colors - Light Theme */
+            --text-primary: #1F2937;
+            --text-secondary: #4B5563;
+            --text-light: #6B7280;
+            --text-muted: #9CA3AF;
+            
+            /* Borders & Shadows - Light Theme */
+            --border: rgba(31, 41, 55, 0.1);
+            --border-light: rgba(31, 41, 55, 0.05);
+            --border-accent: rgba(37, 99, 235, 0.15);
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.08);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.12);
+            --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.15);
+            --shadow-glow: 0 0 24px rgba(37, 99, 235, 0.25);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* ========================================
+           THEME TRANSITION
+        ======================================== */
+        html, body, *:not(.no-transition) {
+            transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+        }
+
+        /* ========================================
+           MOBILE FIRST APPROACH - ENHANCED
+        ======================================== */
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            transition: all 0.3s ease;
+            line-height: 1.6;
+            font-size: 16px;
+            /* منع التكبير/التصغير غير المرغوب */
+            touch-action: manipulation;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        /* تحسين عرض المحتوى للأجهزة المحمولة */
+        .container {
+            width: 100%;
+            margin: 0 auto;
+            padding: clamp(6px, 2vw, 15px);
+            overflow-x: hidden;
+            max-width: 100vw;
+        }
+
+        /* ========================================
+           ENHANCED HEADER FOR MOBILE
+        ======================================== */
+        .header {
+            background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-accent) 100%);
+            padding: clamp(12px, 3vw, 24px);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg), inset 1px 1px 0 rgba(255, 255, 255, 0.05);
+            margin-bottom: clamp(12px, 3vw, 28px);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            border: 1px solid var(--border-accent);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        @media (min-width: 1024px) {
+            .header::before {
+                width: 500px;
+                height: 500px;
+            }
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header-title {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .header h1 {
+            color: var(--text-primary);
+            font-size: clamp(1.2rem, 5vw, 1.8rem);
+            font-weight: 800;
+            background: linear-gradient(135deg, #3B82F6 0%, #8B5CF6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-align: right;
+            margin-bottom: 6px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            letter-spacing: -0.3px;
+        }
+
+        .header p {
+            color: var(--text-light);
+            font-size: clamp(0.8rem, 2.8vw, 0.95rem);
+            display: block;
+            font-weight: 500;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .notification-icon {
+            position: relative;
+            cursor: pointer;
+            font-size: clamp(1rem, 3.5vw, 1.3rem);
+            color: var(--primary);
+            transition: all 0.3s ease;
+            background: var(--primary-light);
+            width: clamp(42px, 10vw, 48px);
+            height: clamp(42px, 10vw, 48px);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            border: 1px solid var(--border-accent);
+        }
+
+        .theme-toggle {
+            position: relative;
+            cursor: pointer;
+            font-size: clamp(1rem, 3.5vw, 1.3rem);
+            color: var(--warning);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            background: var(--warning-light);
+            width: clamp(42px, 10vw, 48px);
+            height: clamp(42px, 10vw, 48px);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .theme-toggle:hover {
+            background: rgba(245, 158, 11, 0.25);
+            transform: scale(1.08) rotate(20deg);
+        }
+
+        body.light-mode .theme-toggle {
+            color: var(--info);
+            background: var(--info-light);
+            border-color: rgba(124, 58, 237, 0.3);
+        }
+
+        body.light-mode .theme-toggle i {
+            content: '☀️';
+            display: inline-block;
+        }
+
+        body.light-mode .theme-toggle:hover {
+            background: rgba(124, 58, 237, 0.2);
+        }
+
+        .notification-icon:hover {
+            background: var(--primary-glow);
+            transform: scale(1.08) translateY(-2px);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+            color: white;
+            border-radius: 50%;
+            width: clamp(20px, 5vw, 26px);
+            height: clamp(20px, 5vw, 26px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(0.7rem, 2vw, 0.8rem);
+            font-weight: bold;
+            box-shadow: 0 2px 8px rgba(239, 68, 68, 0.4);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--bg-tertiary);
+            padding: clamp(8px, 2vw, 12px) clamp(12px, 3vw, 16px);
+            border-radius: var(--radius-md);
+            min-width: 0;
+            flex: 1;
+            max-width: 220px;
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        .user-profile:hover {
+            border-color: var(--border-accent);
+            background: var(--bg-hover);
+        }
+
+        .user-profile div {
+            text-align: right;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .user-name {
+            font-weight: 700;
+            color: var(--text-primary);
+            font-size: clamp(0.85rem, 2.8vw, 0.95rem);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .user-email {
+            font-size: clamp(0.7rem, 2.2vw, 0.8rem);
+            color: var(--text-light);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-top: 2px;
+        }
+
+        /* ========================================
+           ENHANCED MAIN LAYOUT FOR MOBILE
+        ======================================== */
+        .main {
+            display: flex;
+            flex-direction: column;
+            gap: clamp(10px, 2.5vw, 20px);
+            width: 100%;
+        }
+
+        /* ========================================
+           ENHANCED SIDEBAR FOR MOBILE
+        ======================================== */
+        .sidebar {
+            background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-secondary) 100%);
+            padding: clamp(12px, 3vw, 20px);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border);
+            order: 1;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar h3 {
+            margin-bottom: 14px;
+            color: var(--primary);
+            font-size: clamp(0.95rem, 3.2vw, 1.05rem);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            letter-spacing: -0.3px;
+        }
+
+        .student-selector {
+            display: flex;
+            flex-direction: column;
+            gap: clamp(8px, 2vw, 12px);
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .student-selector::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .student-selector::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 3px;
+        }
+
+        .student-card {
+            padding: clamp(11px, 2.5vw, 14px);
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            background: var(--bg-secondary);
+        }
+
+        .student-card:hover {
+            border-color: var(--primary);
+            background: var(--primary-light);
+            box-shadow: var(--shadow-md);
+            transform: translateX(-4px);
+        }
+
+        .student-card.active {
+            border-color: var(--primary);
+            background: linear-gradient(135deg, var(--primary-light) 0%, rgba(139, 92, 246, 0.15) 100%);
+            box-shadow: var(--shadow-md), inset 0 0 12px rgba(59, 130, 246, 0.15);
+        }
+
+        .student-name {
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+            font-size: clamp(0.85rem, 2.5vw, 0.95rem);
+            letter-spacing: -0.2px;
+        }
+
+        .student-info {
+            font-size: clamp(0.7rem, 2.2vw, 0.8rem);
+            color: var(--text-light);
+        }
+
+        /* ========================================
+           ENHANCED TABS FOR MOBILE - SCROLLABLE
+        ======================================== */
+        .tabs-container {
+            position: relative;
+            margin-bottom: clamp(12px, 3vw, 24px);
+        }
+
+        .tabs {
+            display: flex;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            gap: 4px;
+            background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-secondary) 100%);
+            border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+            border: 1px solid var(--border-accent);
+            border-bottom: none;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            padding: 6px;
+        }
+
+        .tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tab {
+            padding: clamp(10px, 2.5vw, 14px) clamp(14px, 3.2vw, 20px);
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: clamp(0.8rem, 2.5vw, 0.9rem);
+            color: var(--text-light);
+            border-bottom: 3px solid transparent;
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            font-weight: 600;
+            white-space: nowrap;
+            font-family: inherit;
+            flex-shrink: 0;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            border-radius: var(--radius-md);
+            position: relative;
+        }
+
+        .tab i {
+            font-size: clamp(0.9rem, 3vw, 1.1rem);
+            transition: transform 0.3s ease;
+        }
+
+        .tab:hover {
+            color: var(--primary);
+            background: rgba(59, 130, 246, 0.08);
+        }
+
+        .tab:hover i {
+            transform: scale(1.1);
+        }
+
+        .tab.active {
+            color: white;
+            background: linear-gradient(135deg, var(--primary) 0%, #7C3AED 100%);
+            border-bottom-color: transparent;
+            box-shadow: var(--shadow-md);
+        }
+
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), transparent);
+            border-radius: 3px 3px 0 0;
+        }
+
+        /* ========================================
+           ENHANCED TAB CONTENT FOR MOBILE
+        ======================================== */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+            background: var(--bg-card);
+            padding: clamp(12px, 3vw, 20px);
+            border-radius: 0 0 var(--radius-md) var(--radius-md);
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border);
+            border-top: none;
+            min-height: 50vh;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Consistent content wrapper to replace inline white backgrounds */
+        .content-area {
+            background: var(--bg-card);
+            padding: 20px;
+            border-radius: 0 12px 12px 12px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border);
+            min-height: 40vh;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ========================================
+           ENHANCED CARDS FOR MOBILE
+        ======================================== */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+            gap: clamp(12px, 3vw, 18px);
+            margin-bottom: clamp(14px, 3.5vw, 28px);
+        }
+
+        .card {
+            background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-secondary) 100%);
+            padding: clamp(14px, 3vw, 20px);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid var(--border);
+            min-height: 130px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.1) 0%, transparent 70%);
+            transition: all 0.6s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            box-shadow: var(--shadow-lg), var(--shadow-glow);
+            border-color: var(--border-accent);
+            background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-card) 100%);
+        }
+
+        .card:hover::before {
+            top: 0;
+            right: 0;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: clamp(10px, 2.5vw, 14px);
+            flex-wrap: wrap;
+            gap: 8px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .card-title {
+            font-size: clamp(0.95rem, 3vw, 1.05rem);
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.2px;
+        }
+
+        .card-badge {
+            display: inline-block;
+            padding: clamp(4px, 1vw, 6px) clamp(10px, 2.5vw, 14px);
+            border-radius: 8px;
+            font-size: clamp(0.7rem, 2vw, 0.8rem);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .card-content {
+            color: var(--text-secondary);
+            font-size: clamp(0.85rem, 2.5vw, 0.95rem);
+            line-height: 1.6;
+            position: relative;
+            z-index: 1;
+        }
+
+        .card-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: clamp(10px, 2.5vw, 14px);
+            margin-top: clamp(10px, 2.5vw, 14px);
+            padding-top: clamp(10px, 2.5vw, 14px);
+            border-top: 1px solid var(--border);
+            position: relative;
+            z-index: 1;
+        }
+
+        .stat-value {
+            font-size: clamp(1.3rem, 4.5vw, 1.6rem);
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--info) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            font-size: clamp(0.75rem, 2.2vw, 0.85rem);
+            color: var(--text-light);
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        /* ========================================
+           ENHANCED TABLES FOR MOBILE
+        ======================================== */
+        .table-container {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border: 1px solid var(--border);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+
+        th, td {
+            padding: clamp(12px, 2.5vw, 16px) clamp(10px, 2vw, 16px);
+            text-align: right;
+            font-size: clamp(0.8rem, 2.2vw, 0.9rem);
+            border-bottom: 1px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        th {
+            font-weight: 700;
+            color: var(--text-primary);
+            background: linear-gradient(135deg, var(--bg-tertiary) 0%, var(--bg-secondary) 100%);
+            white-space: nowrap;
+            letter-spacing: -0.2px;
+            border-bottom: 2px solid var(--border-accent);
+        }
+
+        tbody tr {
+            transition: all 0.3s ease;
+        }
+
+        tbody tr:hover {
+            background: var(--bg-hover);
+        }
+
+        tbody tr:hover td {
+            color: var(--primary);
+        }
+
+        /* ========================================
+           ENHANCED BUTTONS FOR MOBILE TOUCH
+        ======================================== */
+        .btn {
+            padding: clamp(10px, 2.5vw, 12px) clamp(14px, 3.5vw, 20px);
+            border: none;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: clamp(0.85rem, 2.5vw, 0.95rem);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            font-family: inherit;
+            min-height: 44px;
+            letter-spacing: -0.2px;
+            box-shadow: var(--shadow-md);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:active::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-small {
+            padding: clamp(7px, 1.8vw, 9px) clamp(11px, 2.8vw, 16px);
+            font-size: clamp(0.8rem, 2.2vw, 0.85rem);
+            min-height: 38px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, #2563EB 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.5);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1.5px solid var(--border-accent);
+            box-shadow: none;
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-hover);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* ========================================
+           ENHANCED MODAL FOR MOBILE
+        ======================================== */
+        .modal {
+            display: flex;
+            visibility: hidden;
+            opacity: 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: clamp(10px, 3vw, 20px);
+            transition: visibility 0.3s ease, opacity 0.3s ease;
+        }
+
+        .modal.active {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-secondary) 100%);
+            border-radius: var(--radius-lg);
+            padding: clamp(18px, 4.5vw, 28px);
+            max-width: 95%;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-lg), 0 0 40px rgba(59, 130, 246, 0.2);
+            border: 1px solid var(--border-accent);
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            margin-bottom: 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 16px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .modal-title {
+            font-size: clamp(1.1rem, 3.5vw, 1.3rem);
+            font-weight: 800;
+            color: var(--text-primary);
+            letter-spacing: -0.3px;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.6rem;
+            cursor: pointer;
+            color: var(--text-light);
+            width: 38px;
+            height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .modal-close:hover {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        /* ========================================
+           ENHANCED FORM ELEMENTS FOR MOBILE
+        ======================================== */
+        .form-group {
+            margin-bottom: clamp(14px, 3.5vw, 20px);
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+            font-size: clamp(0.85rem, 2.5vw, 0.95rem);
+            letter-spacing: -0.2px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: clamp(11px, 2.5vw, 14px);
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-md);
+            font-size: clamp(0.85rem, 2.5vw, 0.9rem);
+            transition: all 0.3s ease;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-family: inherit;
+            letter-spacing: -0.2px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: var(--bg-card);
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        /* ========================================
+           TEXT BREAKING IMPROVEMENTS
+        ======================================== */
+        .notification-message,
+        .card-content,
+        .user-email,
+        .student-info,
+        td {
+            word-break: break-word;
+            overflow-wrap: break-word;
+            hyphens: auto;
+            line-height: 1.6;
+        }
+
+        [type="email"],
+        .email-text {
+            word-break: break-all;
+            font-size: clamp(0.75rem, 2.2vw, 0.85rem);
+        }
+
+        /* ========================================
+           MOBILE-SPECIFIC ENHANCEMENTS
+        ======================================== */
+        .mobile-only {
+            display: none;
+        }
+
+        /* تحسينات اللمس للأجهزة المحمولة */
+        @media (max-width: 768px) {
+            .mobile-only {
+                display: block;
+            }
+            
+            .desktop-only {
+                display: none;
+            }
+
+            /* تحسين التفاعلات باللمس */
+            .btn:active, .tab:active, .student-card:active {
+                transform: scale(0.97);
+                transition: transform 0.1s;
+            }
+
+            /* تحسين التبويبات للشاشات الصغيرة */
+            .tab i {
+                margin-bottom: 2px;
+            }
+
+            /* تحسين عرض الجداول على الشاشات الصغيرة */
+            .table-container {
+                font-size: 0.85rem;
+            }
+
+            th, td {
+                padding: 10px 12px;
+            }
+
+            /* تحسين زر تسجيل الخروج */
+            .btn-small {
+                padding: 7px 14px;
+                font-size: 0.8rem;
+            }
+        }
+
+        /* تحسينات إضافية للشاشات الصغيرة جداً */
+        @media (max-width: 360px) {
+            body {
+                font-size: 14px;
+            }
+
+            .header h1 {
+                font-size: 1.2rem;
+            }
+
+            .tab {
+                padding: 10px 10px;
+                font-size: 0.75rem;
+            }
+
+            .tab i {
+                font-size: 0.95rem;
+                margin-left: 3px;
+            }
+
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .card-stats {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+
+            .user-profile {
+                max-width: 180px;
+            }
+        }
+
+        /* ========================================
+           DESKTOP ENHANCEMENTS - RESPONSIVE
+        ======================================== */
+        @media (min-width: 769px) {
+            body {
+                font-size: 14px;
+            }
+
+            .container {
+                padding: clamp(12px, 2vw, 24px);
+                max-width: 100%;
+                width: 100%;
+            }
+
+            .main {
+                display: grid;
+                grid-template-columns: minmax(250px, 300px) 1fr;
+                gap: clamp(16px, 3vw, 24px);
+                width: 100%;
+            }
+
+            .sidebar {
+                position: sticky;
+                top: clamp(12px, 2vw, 24px);
+                height: fit-content;
+                max-height: calc(100vh - 40px);
+                overflow-y: auto;
+                padding: clamp(12px, 2vw, 18px);
+            }
+
+            .header {
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+                gap: clamp(12px, 2vw, 20px);
+                padding: clamp(12px, 2vw, 20px);
+            }
+
+            .header-top {
+                flex: 1;
+                min-width: 0;
+            }
+
+            .header h1 {
+                font-size: clamp(1.3rem, 2.5vw, 1.8rem);
+            }
+
+            .header p {
+                font-size: clamp(0.85rem, 1.2vw, 0.95rem);
+            }
+
+            .header-actions {
+                display: flex;
+                align-items: center;
+                gap: clamp(8px, 1.5vw, 12px);
+                flex-shrink: 0;
+            }
+
+            .notification-icon,
+            .theme-toggle {
+                width: clamp(40px, 4vw, 46px);
+                height: clamp(40px, 4vw, 46px);
+            }
+
+            .user-profile {
+                max-width: 250px;
+                padding: clamp(6px, 1.5vw, 10px) clamp(10px, 2vw, 14px);
+            }
+
+            .user-name,
+            .user-email {
+                font-size: clamp(0.8rem, 1vw, 0.9rem);
+            }
+
+            .tabs {
+                position: relative;
+                border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+                gap: 4px;
+                padding: clamp(6px, 1.5vw, 10px);
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: thin;
+            }
+
+            .tabs::-webkit-scrollbar {
+                height: 4px;
+            }
+
+            .tabs::-webkit-scrollbar-track {
+                background: var(--bg-secondary);
+            }
+
+            .tabs::-webkit-scrollbar-thumb {
+                background: var(--primary);
+                border-radius: 2px;
+            }
+
+            .tab {
+                padding: clamp(10px, 1.5vw, 14px) clamp(14px, 2vw, 20px);
+                font-size: clamp(0.85rem, 1vw, 0.95rem);
+                min-height: 44px;
+                flex-shrink: 0;
+            }
+
+            .tabs-container {
+                margin-bottom: clamp(12px, 2vw, 18px);
+            }
+
+            .tab-content {
+                min-height: 50vh;
+                padding: clamp(16px, 2vw, 24px);
+                border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+            }
+
+            .content-area {
+                padding: clamp(16px, 2vw, 24px);
+            }
+
+            .cards-grid {
+                grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+                gap: clamp(12px, 2vw, 18px);
+            }
+
+            .card {
+                min-height: 140px;
+                padding: clamp(14px, 2vw, 18px);
+            }
+
+            .card-title {
+                font-size: clamp(0.95rem, 1.1vw, 1.05rem);
+            }
+
+            .stat-value {
+                font-size: clamp(1.2rem, 1.8vw, 1.5rem);
+            }
+
+            .btn {
+                padding: clamp(10px, 1.5vw, 12px) clamp(14px, 2vw, 18px);
+                min-height: 44px;
+                font-size: 0.9rem;
+            }
+
+            .modal-content {
+                max-width: 90%;
+                width: 500px;
+                padding: clamp(18px, 3vw, 26px);
+            }
+
+            .table-container {
+                font-size: 0.9rem;
+            }
+
+            th, td {
+                padding: clamp(10px, 1.5vw, 14px) clamp(10px, 1.5vw, 12px);
+            }
+        }
+
+        @media (min-width: 900px) {
+            .container {
+                padding: clamp(16px, 2.5vw, 32px);
+            }
+
+            .main {
+                grid-template-columns: minmax(280px, 320px) 1fr;
+                gap: clamp(20px, 3vw, 28px);
+            }
+
+            .cards-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .header h1 {
+                font-size: 1.7rem;
+            }
+        }
+
+        @media (min-width: 1200px) {
+            .container {
+                max-width: 1300px;
+                margin: 0 auto;
+                padding: clamp(20px, 2.5vw, 40px);
+            }
+
+            body {
+                font-size: 16px;
+            }
+
+            .main {
+                grid-template-columns: minmax(300px, 340px) 1fr;
+                gap: clamp(24px, 3vw, 32px);
+
+            }
+
+            .sidebar {
+                padding: clamp(16px, 2vw, 22px);
+            }
+
+            .header {
+                padding: 20px 24px;
+                gap: 16px;
+            }
+
+            .header h1 {
+                font-size: 1.95rem;
+                margin-bottom: 8px;
+            }
+
+            .header p {
+                font-size: 1.05rem;
+            }
+
+            .notification-icon,
+            .theme-toggle {
+                width: 50px;
+                height: 50px;
+                font-size: 1.3rem;
+            }
+
+            .user-profile {
+                max-width: 280px;
+                padding: 10px 14px;
+            }
+
+            .user-name {
+                font-size: 0.95rem;
+            }
+
+            .user-email {
+                font-size: 0.85rem;
+            }
+
+            .sidebar h3 {
+                font-size: 1.1rem;
+                margin-bottom: 16px;
+            }
+
+            .student-name {
+                font-size: 0.95rem;
+            }
+
+            .student-info {
+                font-size: 0.8rem;
+            }
+
+            .tabs {
+                padding: 10px;
+                gap: 6px;
+            }
+
+            .tab {
+                padding: 14px 22px;
+                font-size: 0.98rem;
+                min-height: 50px;
+            }
+
+            .tab i {
+                font-size: 1.15rem;
+            }
+
+            .tab-content,
+            .content-area {
+                padding: 24px;
+                min-height: 55vh;
+            }
+
+            .cards-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 18px;
+            }
+
+            .card {
+                min-height: 170px;
+                padding: 18px;
+            }
+
+            .card-title {
+                font-size: 1.08rem;
+            }
+
+            .card-content {
+                font-size: 0.95rem;
+            }
+
+            .stat-value {
+                font-size: 1.6rem;
+            }
+
+            .stat-label {
+                font-size: 0.85rem;
+            }
+
+            .btn {
+                padding: 12px 20px;
+                min-height: 46px;
+                font-size: 0.95rem;
+            }
+
+            .modal-content {
+                width: 550px;
+                padding: 28px;
+            }
+
+            .modal-title {
+                font-size: 1.5rem;
+            }
+
+            .form-group label {
+                font-size: 0.98rem;
+            }
+
+            .form-group input,
+            .form-group select,
+            .form-group textarea {
+                padding: 12px;
+                font-size: 0.95rem;
+            }
+
+            table {
+                font-size: 0.95rem;
+            }
+
+            th, td {
+                padding: 14px 12px;
+            }
+
+            .student-selector {
+                max-height: 70vh;
+            }
+        }
+
+        @media (min-width: 1440px) {
+            .container {
+                max-width: 1400px;
+            }
+
+            body {
+                font-size: 16px;
+            }
+
+            .header h1 {
+                font-size: 2.1rem;
+            }
+
+            .header p {
+                font-size: 1.1rem;
+            }
+
+            .notification-icon,
+            .theme-toggle {
+                width: 52px;
+                height: 52px;
+            }
+
+            .sidebar h3 {
+                font-size: 1.15rem;
+            }
+
+            .tabs {
+                padding: 12px;
+            }
+
+            .tab {
+                padding: 16px 26px;
+                font-size: 1rem;
+                min-height: 52px;
+            }
+
+            .cards-grid {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 20px;
+            }
+
+            .card {
+                min-height: 180px;
+                padding: 20px;
+            }
+
+            .card-title {
+                font-size: 1.1rem;
+            }
+
+            .stat-value {
+                font-size: 1.7rem;
+            }
+
+            .btn {
+                padding: 13px 22px;
+                font-size: 1rem;
+            }
+
+            .modal-content {
+                width: 600px;
+                padding: 32px;
+            }
+        }
+
+        @media (min-width: 1920px) {
+            .container {
+                max-width: 1600px;
+                padding: 40px;
+            }
+
+            body {
+                font-size: 17px;
+            }
+
+            .header h1 {
+                font-size: 2.3rem;
+            }
+
+            .main {
+                grid-template-columns: 360px 1fr;
+                gap: 36px;
+            }
+
+            .cards-grid {
+                grid-template-columns: repeat(5, 1fr);
+                gap: 22px;
+            }
+
+            .tab {
+                padding: 16px 28px;
+                font-size: 1.05rem;
+                min-height: 54px;
+            }
+
+            .card {
+                min-height: 200px;
+                padding: 22px;
+            }
+
+            .card-title {
+                font-size: 1.15rem;
+            }
+
+            .stat-value {
+                font-size: 1.8rem;
+            }
+        }
+        /* ========================================
+   DESKTOP ENHANCEMENTS - RESPONSIVE (مُعدل)
+======================================== */
+@media (min-width: 769px) {
+    body {
+        font-size: 15px;
+    }
+
+    .container {
+        padding: clamp(15px, 2vw, 30px);
+        max-width: 100%;
+        width: 100%;
+    }
+
+    .main {
+        display: grid;
+        grid-template-columns: minmax(280px, 320px) 1fr;
+        gap: clamp(20px, 3vw, 30px);
+        width: 100%;
+    }
+
+    .sidebar {
+        position: sticky;
+        top: clamp(15px, 2vw, 30px);
+        height: fit-content;
+        max-height: calc(100vh - 50px);
+        overflow-y: auto;
+        padding: clamp(15px, 2vw, 25px);
+    }
+
+    .header {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        gap: clamp(15px, 2vw, 25px);
+        padding: clamp(15px, 2vw, 25px);
+    }
+
+    .header-top {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .header h1 {
+        font-size: clamp(1.4rem, 2.5vw, 2rem);
+    }
+
+    .header p {
+        font-size: clamp(0.9rem, 1.2vw, 1rem);
+    }
+
+    .header-actions {
+        display: flex;
+        align-items: center;
+        gap: clamp(10px, 1.5vw, 15px);
+        flex-shrink: 0;
+    }
+
+    .notification-icon,
+    .theme-toggle {
+        width: clamp(45px, 4vw, 55px);
+        height: clamp(45px, 4vw, 55px);
+        font-size: clamp(1.1rem, 2vw, 1.4rem);
+    }
+
+    .user-profile {
+        max-width: 280px;
+        padding: clamp(8px, 1.5vw, 12px) clamp(12px, 2vw, 18px);
+    }
+
+    .user-name,
+    .user-email {
+        font-size: clamp(0.85rem, 1vw, 1rem);
+    }
+
+    .tabs {
+        position: relative;
+        border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+        gap: 6px;
+        padding: clamp(8px, 1.5vw, 12px);
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+    }
+
+    .tabs::-webkit-scrollbar {
+        height: 5px;
+    }
+
+    .tabs::-webkit-scrollbar-track {
+        background: var(--bg-secondary);
+    }
+
+    .tabs::-webkit-scrollbar-thumb {
+        background: var(--primary);
+        border-radius: 3px;
+    }
+
+    .tab {
+        padding: clamp(12px, 1.5vw, 16px) clamp(16px, 2vw, 24px);
+        font-size: clamp(0.9rem, 1vw, 1rem);
+        min-height: 48px;
+        flex-shrink: 0;
+    }
+
+    .tabs-container {
+        margin-bottom: clamp(15px, 2vw, 25px);
+    }
+
+    .tab-content {
+        min-height: 60vh;
+        padding: clamp(20px, 2vw, 30px);
+        border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    }
+
+    .content-area {
+        padding: clamp(20px, 2vw, 30px);
+    }
+
+    .cards-grid {
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: clamp(15px, 2vw, 25px);
+    }
+
+    .card {
+        min-height: 160px;
+        padding: clamp(16px, 2vw, 22px);
+    }
+
+    .card-title {
+        font-size: clamp(1rem, 1.1vw, 1.1rem);
+    }
+
+    .stat-value {
+        font-size: clamp(1.3rem, 1.8vw, 1.7rem);
+    }
+
+    .btn {
+        padding: clamp(12px, 1.5vw, 14px) clamp(16px, 2vw, 22px);
+        min-height: 48px;
+        font-size: clamp(0.9rem, 0.9vw, 1rem);
+    }
+
+    .modal-content {
+        max-width: 95%;
+        width: 600px;
+        padding: clamp(22px, 3vw, 32px);
+    }
+
+    .table-container {
+        font-size: clamp(0.9rem, 0.9vw, 1rem);
+    }
+
+    th, td {
+        padding: clamp(12px, 1.5vw, 16px) clamp(12px, 1.5vw, 16px);
+    }
+}
+
+@media (min-width: 1024px) {
+    .container {
+        padding: clamp(20px, 2.5vw, 35px);
+    }
+
+    .main {
+        grid-template-columns: minmax(300px, 350px) 1fr;
+        gap: clamp(25px, 3vw, 35px);
+    }
+
+    .cards-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .header h1 {
+        font-size: clamp(1.6rem, 2.2vw, 2.2rem);
+    }
+}
+
+/* ============================================
+           IMPROVED VISUAL HIERARCHY & STYLING
+        ============================================ */
+        /* Card Titles & Headers */
+        .card-title,
+        h2, h3 {
+            font-size: clamp(1rem, 1.2vw, 1.2rem);
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 12px;
+            letter-spacing: -0.3px;
+        }
+
+        h2 {
+            font-size: clamp(1.3rem, 1.8vw, 1.8rem);
+            margin-bottom: 16px;
+        }
+
+        h3 {
+            font-size: clamp(1.1rem, 1.4vw, 1.4rem);
+            margin-bottom: 14px;
+        }
+
+        /* Subtitles & Secondary Text */
+        .subtitle,
+        .card-subtitle {
+            font-size: clamp(0.85rem, 0.95vw, 1rem);
+            color: var(--text-secondary);
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        /* Body Text */
+        .card-content,
+        p {
+            font-size: clamp(0.9rem, 1vw, 1.05rem);
+            color: var(--text-secondary);
+            line-height: 1.6;
+            font-weight: 400;
+        }
+
+        /* Light/Muted Text */
+        .text-light,
+        .text-muted,
+        small {
+            font-size: clamp(0.8rem, 0.9vw, 0.95rem);
+            color: var(--text-light);
+            font-weight: 400;
+        }
+
+        /* Card Enhancements */
+        .card {
+            background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-secondary) 100%);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--primary);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: var(--primary);
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+
+        .card:hover::before {
+            opacity: 1;
+        }
+
+        /* Table Enhancements */
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        thead {
+            background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-tertiary) 100%);
+        }
+
+        thead th {
+            font-weight: 800;
+            color: var(--primary);
+            padding: 16px 12px;
+            text-align: right;
+            border-bottom: 2px solid var(--primary);
+            font-size: clamp(0.9rem, 1vw, 1.05rem);
+            letter-spacing: -0.2px;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid var(--border);
+            transition: background-color 0.2s ease;
+        }
+
+        tbody tr:hover {
+            background-color: var(--bg-hover);
+        }
+
+        tbody td {
+            padding: 14px 12px;
+            color: var(--text-secondary);
+            font-size: clamp(0.9rem, 0.9vw, 1rem);
+        }
+
+        /* Form Labels */
+        .form-group label {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: clamp(0.9rem, 1vw, 1.05rem);
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            color: var(--text-primary);
+            font-size: clamp(0.9rem, 0.9vw, 1rem);
+        }
+
+        /* Button Hierarchy */
+        .btn {
+            font-weight: 700;
+            letter-spacing: -0.2px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 6px 16px rgba(59, 130, 246, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger) 0%, #B91C1C 100%);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-danger:hover {
+            box-shadow: 0 6px 16px rgba(239, 68, 68, 0.4);
+            transform: translateY(-2px);
+        }
+
+        /* List Items */
+        .list-item {
+            padding: 14px;
+            border-left: 4px solid var(--primary);
+            background: var(--bg-hover);
+            border-radius: 6px;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .list-item:hover {
+            border-left-color: var(--primary);
+            transform: translateX(-4px);
+            box-shadow: var(--shadow-md);
+        }
+
+        @media (min-width: 1200px) {
+    .container {
+        max-width: 1300px;
+        margin: 0 auto;
+        padding: clamp(25px, 2.5vw, 40px);
+    }
+
+    body {
+        font-size: 16px;
+    }
+
+    .main {
+        grid-template-columns: minmax(320px, 380px) 1fr;
+        gap: clamp(30px, 3vw, 40px);
+                                display: contents;
+
+    }
+
+    .sidebar {
+        padding: clamp(20px, 2vw, 30px);
+    }
+
+    .header {
+        padding: 22px 28px;
+        gap: 20px;
+    }
+
+    .header h1 {
+        font-size: clamp(1.8rem, 2vw, 2.4rem);
+        margin-bottom: 10px;
+    }
+
+    .header p {
+        font-size: 1.1rem;
+    }
+
+    .notification-icon,
+    .theme-toggle {
+        width: 58px;
+        height: 58px;
+        font-size: 1.4rem;
+    }
+
+    .user-profile {
+        max-width: 300px;
+        padding: 12px 18px;
+    }
+
+    .user-name {
+        font-size: 1rem;
+    }
+
+    .user-email {
+        font-size: 0.9rem;
+    }
+
+    .sidebar h3 {
+        font-size: 1.15rem;
+        margin-bottom: 18px;
+    }
+
+    .student-name {
+        font-size: 1rem;
+    }
+
+    .student-info {
+        font-size: 0.85rem;
+    }
+
+    .tabs {
+        padding: 12px;
+        gap: 8px;
+    }
+
+    .tab {
+        padding: 15px 24px;
+        font-size: 1.02rem;
+        min-height: 52px;
+    }
+
+    .tab i {
+        font-size: 1.2rem;
+    }
+
+    .tab-content,
+    .content-area {
+        padding: 28px;
+        min-height: 65vh;
+    }
+
+    .cards-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 22px;
+    }
+
+    .card {
+        min-height: 180px;
+        padding: 22px;
+    }
+
+    .card-title {
+        font-size: 1.12rem;
+    }
+
+    .card-content {
+        font-size: 0.98rem;
+    }
+
+    .stat-value {
+        font-size: 1.75rem;
+    }
+
+    .stat-label {
+        font-size: 0.9rem;
+    }
+
+    .btn {
+        padding: 14px 24px;
+        min-height: 50px;
+        font-size: 1.02rem;
+    }
+
+    .modal-content {
+        width: 650px;
+        padding: 32px;
+    }
+
+    .modal-title {
+        font-size: 1.55rem;
+    }
+
+    .form-group label {
+        font-size: 1.02rem;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        padding: 14px;
+        font-size: 1rem;
+    }
+
+    table {
+        font-size: 1rem;
+    }
+
+    th, td {
+        padding: 16px 14px;
+    }
+
+    .student-selector {
+        max-height: 75vh;
+    }
+}
+
+@media (min-width: 1440px) {
+    .container {
+        max-width: 1400px;
+    }
+
+    body {
+        font-size: 16px;
+    }
+
+    .header h1 {
+        font-size: 2.5rem;
+    }
+
+    .header p {
+        font-size: 1.15rem;
+    }
+
+    .notification-icon,
+    .theme-toggle {
+        width: 62px;
+        height: 62px;
+        font-size: 1.5rem;
+    }
+
+    .sidebar h3 {
+        font-size: 1.2rem;
+    }
+
+    .tabs {
+        padding: 14px;
+    }
+
+    .tab {
+        padding: 18px 28px;
+        font-size: 1.05rem;
+        min-height: 56px;
+    }
+
+    .cards-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 25px;
+    }
+
+    .card {
+        min-height: 200px;
+        padding: 25px;
+    }
+
+    .card-title {
+        font-size: 1.15rem;
+    }
+
+    .stat-value {
+        font-size: 1.85rem;
+    }
+
+    .btn {
+        padding: 15px 26px;
+        font-size: 1.05rem;
+        min-height: 52px;
+    }
+
+    .modal-content {
+        width: 700px;
+        padding: 35px;
+    }
+}
+
+@media (min-width: 1920px) {
+    .container {
+        max-width: 1600px;
+        padding: 45px;
+    }
+
+    body {
+        font-size: 17px;
+    }
+
+    .header h1 {
+        font-size: 2.8rem;
+    }
+
+    .main {
+        grid-template-columns: 400px 1fr;
+        gap: 40px;
+    }
+
+    .cards-grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 30px;
+    }
+
+    .tab {
+        padding: 20px 32px;
+        font-size: 1.1rem;
+        min-height: 60px;
+    }
+
+    .card {
+        min-height: 220px;
+        padding: 28px;
+    }
+
+    .card-title {
+        font-size: 1.2rem;
+    }
+
+    .stat-value {
+        font-size: 2rem;
+    }
+    
+    .btn {
+        padding: 16px 28px;
+        font-size: 1.1rem;
+        min-height: 55px;
+    }
+    
+    .modal-content {
+        width: 750px;
+        padding: 40px;
+    }
+}
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+                <div>
+                <h1>🎓 بوابة ولي الأمر</h1>
+                <p>نظام إدارة ومتابعة الطالب</p>
+            </div>
+            <div class="header-actions">
+                <div class="theme-toggle" onclick="toggleTheme()">
+                    <i class="fas fa-moon"></i>
+                </div>
+                <div class="notification-icon" onclick="toggleNotificationPanel()">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge" id="notificationCount" style="display: none;">0</span>
+                </div>
+                <div class="user-profile">
+                    <div>
+                        <div class="user-name" id="guardianName">ولي الأمر</div>
+                        <div class="user-email" id="guardianEmail">example@email.com</div>
+                    </div>
+                    <button class="btn btn-secondary btn-small" onclick="logout()">تسجيل الخروج</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main">
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <h3><i class="fas fa-graduation-cap"></i> الطلاب</h3>
+                <div class="student-selector" id="studentSelector"></div>
+            </div>
+
+            <!-- Content Area -->
+            <div>
+                <!-- Tabs -->
+                <div class="tabs">
+                    <button class="tab active" onclick="switchTab('dashboard')">
+                        <i class="fas fa-chart-line"></i> لوحة التحكم
+                    </button>
+                    <button class="tab" onclick="switchTab('notifications')">
+                        <i class="fas fa-bell"></i> الإشعارات
+                    </button>
+                    <button class="tab" onclick="switchTab('attendance')">
+                        <i class="fas fa-calendar-check"></i> الحضور والغياب
+                    </button>
+                    <button class="tab" onclick="switchTab('payments')">
+                        <i class="fas fa-credit-card"></i> الدفعات
+                    </button>
+                    <button class="tab" onclick="switchTab('subscriptions')">
+                        <i class="fas fa-subscribe"></i> الاشتراكات
+                    </button>
+                    <button class="tab" onclick="switchTab('exams')">
+                        <i class="fas fa-pen-fancy"></i> الامتحانات
+                    </button>
+                    <button class="tab" onclick="switchTab('messages')">
+                        <i class="fas fa-envelope"></i> الرسائل
+                    </button>
+                    <button class="tab" onclick="switchTab('privateMessages')">
+                        <i class="fas fa-lock"></i> الرسائل الخاصة
+                    </button>
+                </div>
+
+                <!-- Dashboard Tab -->
+                <div id="dashboardContent" class="tab-content active content-area">
+                    <div class="cards-grid" id="dashboardCards"></div>
+                </div>
+
+                <!-- Notifications Tab -->
+                <div id="notificationsContent" class="tab-content content-area">
+                    <div id="notificationsList" class="notifications-list"></div>
+                </div>
+
+                <!-- Attendance Tab -->
+                <div id="attendanceContent" class="tab-content content-area">
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>التاريخ</th>
+                                    <th>الحالة</th>
+                                    <th>الدورة</th>
+                                    <th>ملاحظات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="attendanceTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Payments Tab -->
+                <div id="paymentsContent" class="tab-content content-area">
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>التاريخ</th>
+                                    <th>المبلغ</th>
+                                    <th>الحالة</th>
+                                    <th>الطريقة</th>
+                                    <th>الدورة</th>
+                                </tr>
+                            </thead>
+                            <tbody id="paymentsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Subscriptions Tab -->
+                <div id="subscriptionsContent" class="tab-content content-area">
+                    <div id="subscriptionsList"></div>
+                </div>
+
+                <!-- Exams Tab -->
+                <div id="examsContent" class="tab-content content-area">
+                    <div class="cards-grid" id="examsList"></div>
+                </div>
+
+                <!-- Messages Tab -->
+                <div id="messagesContent" class="tab-content content-area">
+                    <div style="margin-bottom: 20px;">
+                        <button type="button" class="btn btn-primary" onclick="openMessageModal()">
+                            <i class="fas fa-plus"></i> رسالة جديدة
+                        </button>
+                        
+                    </div>
+                    <div id="messagesList"></div>
+                </div>
+
+                <!-- Private Messages Tab -->
+                <div id="privateMessagesContent" class="tab-content content-area" style="display: none;">
+                    <div style="margin-bottom: 20px;">
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+                            <h2 style="margin: 0; color: var(--primary); font-size: 1.5rem;">
+                                <i class="fas fa-lock"></i> الرسائل الخاصة من الإدارة
+                            </h2>
+                            <span id="privateMessagesBadge" style="background: var(--danger); color: white; padding: 2px 8px; border-radius: 20px; font-size: 0.85rem; display: none;">0</span>
+                        </div>
+                        <p style="color: var(--text-secondary); margin: 10px 0 0 0;">رسائل خاصة من إدارة الأكاديمية بخصوص طلابك</p>
+                    </div>
+                    <div style="display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap;">
+                        <select id="privateMessagesFilter" onchange="filterPrivateMessages()" style="padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg-secondary); color: var(--text-primary);">
+                            <option value="">كل الرسائل</option>
+                            <option value="unread">غير المقروءة</option>
+                            <option value="read">المقروءة</option>
+                        </select>
+                        <button onclick="markAllPrivateMessagesAsRead()" class="btn btn-primary" style="background: var(--primary); color: white; padding: 8px 16px; border: none; border-radius: var(--radius-md); cursor: pointer;">
+                            <i class="fas fa-check-double"></i> وضع علامة على الكل
+                        </button>
+                    </div>
+                    <div id="privateMessagesList" style="display: flex; flex-direction: column; gap: 15px;">
+                        <div style="text-align: center; color: var(--text-light); padding: 40px;">
+                            <i class="fas fa-lock" style="font-size: 3rem; margin-bottom: 15px; opacity: 0.5;"></i>
+                            <p>لا توجد رسائل خاصة</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Message Modal -->
+    <div id="messageModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">رسالة جديدة</h3>
+                <button class="modal-close" onclick="closeMessageModal()">&times;</button>
+            </div>
+            <form id="messageForm" onsubmit="handleSendMessage(event)">
+                <div class="form-group">
+                    <label>الموضوع</label>
+                    <input type="text" id="messageSubject" required placeholder="أدخل موضوع الرسالة">
+                </div>
+                <div class="form-group">
+                    <label>الرسالة</label>
+                    <textarea id="messageContent" required rows="6" placeholder="اكتب رسالتك هنا..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>نوع الرسالة</label>
+                    <select id="messageType">
+                        <option value="general">استفسار عام</option>
+                        <option value="complaint">شكوى</option>
+                        <option value="suggestion">اقتراح</option>
+                        <option value="inquiry">استفسار</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-paper-plane"></i> إرسال
+                    </button>
+                    <button type="button" class="btn btn-secondary" onclick="closeMessageModal()">
+                        <i class="fas fa-times"></i> إلغاء
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        // ✅ Initialize theme on page load
+        function initializeTheme() {
+            const savedTheme = localStorage.getItem('guardianTheme') || 'dark';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            if (savedTheme === 'light') {
+                document.body.classList.add('light-mode');
+            }
+        }
+
+        // ✅ Toggle theme function
+        window.toggleTheme = function() {
+            const body = document.body;
+            const currentTheme = localStorage.getItem('guardianTheme') || 'dark';
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            
+            body.classList.toggle('light-mode');
+            localStorage.setItem('guardianTheme', newTheme);
+            document.documentElement.setAttribute('data-theme', newTheme);
+        };
+
+        // ✅ Log immediately to catch early errors
+
+        // ========== CRITICAL: MESSAGE MODAL FUNCTIONS (DEFINED EARLY) ==========
+        window.openMessageModal = function() {
+            const modal = document.getElementById('messageModal');
+            if (modal) {
+                modal.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            } else {
+                console.error('❌ ERROR: Message modal element (id="messageModal") not found in DOM');
+            }
+        };
+
+        window.closeMessageModal = function() {
+            const modal = document.getElementById('messageModal');
+            if (modal) {
+                modal.classList.remove('active');
+                document.body.style.overflow = 'auto';
+                // Clear form
+                const form = document.getElementById('messageForm');
+                if (form) {
+                    form.reset();
+                }
+            }
+        };
+
+        window.handleSendMessage = function(event) {
+            event.preventDefault();
+            const subject = document.getElementById('messageSubject')?.value || '';
+            const content = document.getElementById('messageContent')?.value || '';
+            const type = document.getElementById('messageType')?.value || 'general';
+            
+            if (!subject.trim() || !content.trim()) {
+                alert('❌ يرجى ملء جميع الحقول');
+                return;
+            }
+            alert('✅ تم إرسال رسالتك بنجاح!\n\nالموضوع: ' + subject);
+            window.closeMessageModal();
+        };
+
+        // Close modal when clicking outside
+        document.addEventListener('click', function(event) {
+            const modal = document.getElementById('messageModal');
+            if (modal && event.target === modal) {
+                window.closeMessageModal();
+            }
+        });
+
+        // Close modal with Escape key
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                const modal = document.getElementById('messageModal');
+                if (modal && modal.classList.contains('active')) {
+                    window.closeMessageModal();
+                }
+            }
+        });
+
+        // ✅ Initialize theme on load
+        window.addEventListener('DOMContentLoaded', initializeTheme);
+        initializeTheme();
+
+        // ========== FORMAT UTILITIES ==========
+        // تنسيق التاريخ بالعربية المصرية
+        window.formatDateEGY = function(dateString) {
+            if (!dateString) return '-';
+            const date = new Date(dateString);
+            return new Intl.DateTimeFormat('ar-EG', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                weekday: 'long'
+            }).format(date);
+        };
+
+        // تنسيق الوقت بالعربية
+        window.formatTimeEGY = function(dateString) {
+            if (!dateString) return '-';
+            const date = new Date(dateString);
+            return new Intl.DateTimeFormat('ar-EG', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            }).format(date);
+        };
+
+        // تنسيق العملة المصرية
+        window.formatEGP = function(amount) {
+            if (amount === null || amount === undefined) return '٠.٠٠ ج.م';
+            return new Intl.NumberFormat('ar-EG', {
+                style: 'currency',
+                currency: 'EGP',
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(amount);
+        };
+
+        // تنسيق الرقم العربي
+        window.formatArabicNumber = function(num) {
+            if (num === null || num === undefined) return '٠';
+            const arabicDigits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+            return String(num).replace(/\d/g, digit => arabicDigits[digit]);
+        };
+
+        // ========== TAB SWITCHING FALLBACK ==========
+        window.switchTab = window.switchTab || function(tabName) {
+            // Hide all tab contents
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(content => {
+                content.classList.remove('active');
+            });
+
+            // Remove active class from all tabs
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Show selected tab content
+            const selectedContent = document.getElementById(tabName + 'Content');
+            if (selectedContent) {
+                selectedContent.classList.add('active');
+            }
+
+            // Add active class to clicked tab
+            const selectedTab = event.target.closest('.tab');
+            if (selectedTab) {
+                selectedTab.classList.add('active');
+            }
+        };
+
+        // ========== LOGOUT FALLBACK ==========
+        window.logout = window.logout || function() {
+            if (confirm('هل تريد تسجيل الخروج؟')) {
+                localStorage.clear();
+                window.location.href = 'index.html';
+            }
+        };
+
+        // ========== NOTIFICATION TOGGLE FALLBACK ==========
+        window.toggleNotificationPanel = window.toggleNotificationPanel || function() {
+        };
+    </script>
+    <script src="parent-js/parent-core.js"></script>
+    <script src="parent-js/parent-notifications.js"></script>
+    <script src="parent-js/parent-data.js"></script>
+    <script src="parent-js/parent-ui.js"></script>
+
+</body>
+</html>

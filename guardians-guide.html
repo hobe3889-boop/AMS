@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دليل قسم إدارة أولياء الأمور</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 40px;
+            font-size: 1.1em;
+        }
+
+        .section {
+            margin-bottom: 40px;
+            border-right: 4px solid #667eea;
+            padding-right: 20px;
+        }
+
+        .section h2 {
+            color: #667eea;
+            font-size: 1.8em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section p {
+            color: #555;
+            line-height: 1.8;
+            margin-bottom: 15px;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .feature-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #e0e0e0;
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.2);
+            border-color: #667eea;
+        }
+
+        .feature-card i {
+            color: #667eea;
+            font-size: 2em;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .feature-card h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .feature-card p {
+            font-size: 0.95em;
+            color: #666;
+            margin: 0;
+        }
+
+        .steps {
+            background: #f0f4ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .step {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .step:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .step-number {
+            background: #667eea;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .step-content h4 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .step-content p {
+            color: #666;
+            font-size: 0.95em;
+            margin: 0;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        thead {
+            background: #667eea;
+            color: white;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: right;
+            border-bottom: 1px solid #ddd;
+        }
+
+        tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            line-height: 1.5;
+        }
+
+        .highlight {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 8px;
+            border-right: 4px solid #ffc107;
+            margin: 20px 0;
+        }
+
+        .highlight strong {
+            color: #333;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-secondary:hover {
+            background: #f0f4ff;
+        }
+
+        .success-box {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            border-radius: 8px;
+            padding: 15px;
+            color: #155724;
+            margin: 15px 0;
+        }
+
+        .warning-box {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            padding: 15px;
+            color: #856404;
+            margin: 15px 0;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding-top: 30px;
+            border-top: 2px solid #eee;
+            color: #999;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1><i class="fas fa-user-shield"></i> إدارة أولياء الأمور</h1>
+        <p class="subtitle">دليل شامل لاستخدام قسم إدارة أولياء الأمور في لوحة تحكم المدير</p>
+
+        <!-- Overview Section -->
+        <div class="section">
+            <h2><i class="fas fa-info-circle"></i> نظرة عامة</h2>
+            <p>
+                تم إضافة قسم متكامل لإدارة أولياء الأمور في لوحة تحكم المدير، يتيح للمديرين إضافة وإدارة أولياء الأمور بكفاءة وربطهم بالطلاب مباشرة. 
+                هذا يضمن أن كل ولي أمر يتلقى إشعارات فورية بجميع أنشطة أطفالهم.
+            </p>
+
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <i class="fas fa-user-plus"></i>
+                    <h3>إضافة أولياء أمور</h3>
+                    <p>إنشاء حسابات جديدة لأولياء الأمور بسهولة مع ربطهم بالطلاب</p>
+                </div>
+
+                <div class="feature-card">
+                    <i class="fas fa-search"></i>
+                    <h3>البحث والتصفية</h3>
+                    <p>البحث السريع عن أولياء الأمور حسب الاسم أو البريد أو النوع</p>
+                </div>
+
+                <div class="feature-card">
+                    <i class="fas fa-edit"></i>
+                    <h3>التعديل والتحديث</h3>
+                    <p>تحديث بيانات أولياء الأمور في أي وقت</p>
+                </div>
+
+                <div class="feature-card">
+                    <i class="fas fa-trash"></i>
+                    <h3>الحذف الآمن</h3>
+                    <p>حذف أولياء الأمور مع الحفاظ على تكامل البيانات</p>
+                </div>
+
+                <div class="feature-card">
+                    <i class="fas fa-link"></i>
+                    <h3>ربط الطلاب</h3>
+                    <p>ربط ولي أمر واحد بعدة طلاب بسهولة</p>
+                </div>
+
+                <div class="feature-card">
+                    <i class="fas fa-toggle-on"></i>
+                    <h3>تفعيل/تعطيل</h3>
+                    <p>تفعيل أو تعطيل حسابات أولياء الأمور حسب الحاجة</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- How to Add Guardian -->
+        <div class="section">
+            <h2><i class="fas fa-user-shield"></i> كيفية إضافة ولي أمر جديد</h2>
+            
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h4>فتح قسم أولياء الأمور</h4>
+                        <p>انقر على تبويب "أولياء الأمور" في شريط التنقل السفلي</p>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h4>انقر على زر الإضافة</h4>
+                        <p>اضغط على زر "إضافة ولي أمر" الأزرق في أعلى الجدول</p>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h4>ملء البيانات الأساسية</h4>
+                        <p>أدخل الاسم الكامل، البريد الإلكتروني، كلمة المرور، والهاتف</p>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <div class="step-content">
+                        <h4>تحديد النوع</h4>
+                        <p>اختر نوع ولي الأمر (أب / أم / ولي أمر آخر)</p>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">5</div>
+                    <div class="step-content">
+                        <h4>اختيار الطلاب</h4>
+                        <p>حدد جميع الطلاب المرتبطين بهذا ولي الأمر من القائمة</p>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">6</div>
+                    <div class="step-content">
+                        <h4>تأكيد الإضافة</h4>
+                        <p>اضغط على زر "إضافة" لحفظ البيانات</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="success-box">
+                <i class="fas fa-check-circle"></i> بعد الإضافة بنجاح، سيتمكن ولي الأمر من تسجيل الدخول باستخدام البريد الإلكتروني وكلمة المرور المدخلة
+            </div>
+        </div>
+
+        <!-- Database Structure -->
+        <div class="section">
+            <h2><i class="fas fa-database"></i> هيكل قاعدة البيانات</h2>
+            
+            <h3 style="color: #667eea; margin-top: 20px; margin-bottom: 10px;">جدول guardians</h3>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>الحقل</th>
+                            <th>النوع</th>
+                            <th>الوصف</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>id</td>
+                            <td>UUID</td>
+                            <td>المعرف الفريد</td>
+                        </tr>
+                        <tr>
+                            <td>user_id</td>
+                            <td>UUID</td>
+                            <td>معرف حساب Supabase Auth</td>
+                        </tr>
+                        <tr>
+                            <td>full_name</td>
+                            <td>VARCHAR</td>
+                            <td>الاسم الكامل</td>
+                        </tr>
+                        <tr>
+                            <td>email</td>
+                            <td>VARCHAR</td>
+                            <td>البريد الإلكتروني</td>
+                        </tr>
+                        <tr>
+                            <td>phone</td>
+                            <td>VARCHAR</td>
+                            <td>رقم الهاتف</td>
+                        </tr>
+                        <tr>
+                            <td>guardian_type</td>
+                            <td>VARCHAR</td>
+                            <td>النوع (father, mother, guardian)</td>
+                        </tr>
+                        <tr>
+                            <td>is_active</td>
+                            <td>BOOLEAN</td>
+                            <td>حالة التفعيل</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3 style="color: #667eea; margin-top: 20px; margin-bottom: 10px;">جدول guardian_students</h3>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>الحقل</th>
+                            <th>النوع</th>
+                            <th>الوصف</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>id</td>
+                            <td>UUID</td>
+                            <td>المعرف الفريد</td>
+                        </tr>
+                        <tr>
+                            <td>guardian_id</td>
+                            <td>UUID</td>
+                            <td>معرف ولي الأمر (Foreign Key)</td>
+                        </tr>
+                        <tr>
+                            <td>student_id</td>
+                            <td>UUID</td>
+                            <td>معرف الطالب (Foreign Key)</td>
+                        </tr>
+                        <tr>
+                            <td>created_at</td>
+                            <td>TIMESTAMP</td>
+                            <td>تاريخ الربط</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Tips and Best Practices -->
+        <div class="section">
+            <h2><i class="fas fa-lightbulb"></i> نصائح وأفضل الممارسات</h2>
+
+            <div class="highlight">
+                <strong>💡 نصيحة ذهبية:</strong> استخدم أسماء بريد إلكتروني يسهل تذكرها ومميزة لكل ولي أمر
+            </div>
+
+            <ul style="margin-right: 20px; color: #555; line-height: 1.8;">
+                <li><strong>التحقق من البيانات:</strong> تأكد من صحة رقم الهاتف والبريد الإلكتروني قبل الإضافة</li>
+                <li><strong>كلمات مرور قوية:</strong> استخدم كلمات مرور معقدة تجمع بين أحرف وأرقام ورموز</li>
+                <li><strong>تنظيم الطلاب:</strong> تأكد من ربط كل ولي أمر بجميع أطفاله لضمان عدم فقدان أي إشعارات</li>
+                <li><strong>الفحص الدوري:</strong> قم بمراجعة قائمة أولياء الأمور بانتظام وتحديثها</li>
+                <li><strong>الحذف الآمن:</strong> قبل حذف ولي أمر، تأكد من عدم الحاجة إلى بيانات سابقة</li>
+                <li><strong>التفعيل/التعطيل:</strong> عند انسحاب طالب، عطل حساب ولي أمره بدلاً من حذفه</li>
+            </ul>
+        </div>
+
+        <!-- Troubleshooting -->
+        <div class="section">
+            <h2><i class="fas fa-wrench"></i> استكشاف الأخطاء</h2>
+
+            <div class="warning-box">
+                <strong>⚠️ المشكلة:</strong> لا تظهر قائمة الطلاب في النموذج
+            </div>
+            <p style="margin-right: 20px; color: #666; line-height: 1.8;">
+                <strong>الحل:</strong> تأكد من وجود طلاب نشطين في النظام. اذهب إلى قسم إدارة الطلاب وتأكد من وجود بيانات
+            </p>
+
+            <div class="warning-box">
+                <strong>⚠️ المشكلة:</strong> فشل إنشاء حساب ولي أمر جديد
+            </div>
+            <p style="margin-right: 20px; color: #666; line-height: 1.8;">
+                <strong>الحل:</strong> تحقق من أن البريد الإلكتروني لم يُستخدم من قبل. استخدم بريد إلكتروني جديد تماماً
+            </p>
+
+            <div class="warning-box">
+                <strong>⚠️ المشكلة:</strong> لا يظهر ولي الأمر بعد الإضافة مباشرة
+            </div>
+            <p style="margin-right: 20px; color: #666; line-height: 1.8;">
+                <strong>الحل:</strong> انتظر قليلاً أو أعد تحميل الصفحة. قد يحتاج النظام إلى بضع ثوان للمزامنة
+            </p>
+        </div>
+
+        <!-- Integration with Parent Portal -->
+        <div class="section">
+            <h2><i class="fas fa-link"></i> التكامل مع بوابة الوالدين</h2>
+            <p>
+                عند إضافة ولي أمر جديد، سيكون لديه إمكانية الدخول إلى <strong>بوابة الوالدين (Parent Dashboard)</strong> 
+                حيث يمكنه:
+            </p>
+
+            <ul style="margin-right: 20px; color: #555; line-height: 1.8;">
+                <li>✅ عرض جميع طلابه المرتبطين به</li>
+                <li>✅ تلقي إشعارات فورية بأنشطة الطلاب</li>
+                <li>✅ متابعة الحضور والغياب</li>
+                <li>✅ متابعة الدفعات والاشتراكات</li>
+                <li>✅ عرض درجات الامتحانات</li>
+                <li>✅ التواصل مع الإدارة والمعلمين</li>
+            </ul>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <p>
+                <i class="fas fa-heart" style="color: #667eea;"></i>
+                آخر تحديث: 15 ديسمبر 2025
+            </p>
+            <p style="margin-top: 10px; font-size: 0.9em;">
+                للمزيد من المساعدة، راجع دليل إدارة أولياء الأمور الكامل
+            </p>
+        </footer>
+    </div>
+</body>
+</html>

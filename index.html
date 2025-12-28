@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cdn.jsdelivr.net http://localhost:* http://127.0.0.1:*; img-src 'self' data: https:; font-src 'self' https://fonts.gstatic.com; frame-src 'self';">
+
+  <title>تسجيل الدخول | نظام الأكاديميات</title>
+  <link rel="icon" href="./images/Logo for Alabd with Abstract Icon (1).png" type="image/jpeg">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="cs/dark-theme.css">
+  <style>
+    /* Theme variables are loaded from cs/dark-theme.css */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('./images/Logo for Alabd with Abstract Icon (1).png') center/cover fixed;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-primary);
+      direction: rtl;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 460px;
+      padding: 45px 40px;
+      background: var(--bg-card);
+      border-radius: 20px;
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      text-align: center;
+      box-shadow: var(--shadow-lg);
+      animation: slideIn 0.4s ease-out;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .logo-container {
+      margin-bottom: 25px;
+    }
+
+    .logo {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      border: 4px solid var(--primary);
+      box-shadow: 0 8px 30px var(--shadow-glow);
+      object-fit: cover;
+    }
+
+    h2 {
+      color: var(--primary);
+      font-size: 1.8em;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .subtitle {
+      color: var(--text-light);
+      margin-bottom: 30px;
+      font-size: 0.95em;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+      text-align: right;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: #cbd5e1;
+      font-size: 0.9em;
+      font-weight: 500;
+    }
+
+    input {
+      width: 100%;
+      padding: 16px 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.02);
+      color: var(--text-primary);
+      font-size: 16px;
+      outline: none;
+      transition: all 0.18s ease;
+    }
+
+    input:focus {
+      border-color: var(--primary);
+      background: rgba(255, 255, 255, 0.03);
+      box-shadow: 0 0 0 6px var(--primary-glow);
+    }
+
+    input::placeholder {
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    button {
+      width: 100%;
+      padding: 16px;
+      margin: 10px 0;
+      border-radius: 12px;
+      border: none;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: white;
+      box-shadow: 0 6px 24px rgba(37,99,235,0.18);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(249, 115, 22, 0.6);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .status {
+      padding: 14px 18px;
+      border-radius: 10px;
+      margin: 20px 0;
+      font-weight: 600;
+      font-size: 0.95em;
+      animation: fadeIn 0.3s ease;
+      display: none;
+    }
+
+    .status.show {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .status.success {
+      background: rgba(16, 185, 129, 0.2);
+      border: 2px solid var(--success);
+      color: var(--success);
+    }
+
+    .status.error {
+      background: rgba(239, 68, 68, 0.2);
+      border: 2px solid var(--danger);
+      color: var(--danger);
+    }
+
+    .status.info {
+      background: rgba(59, 130, 246, 0.2);
+      border: 2px solid #3b82f6;
+      color: #3b82f6;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      margin: 25px 0;
+      color: #64748b;
+      font-size: 0.9em;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .divider::before {
+      margin-left: 15px;
+    }
+
+    .divider::after {
+      margin-right: 15px;
+    }
+
+    .link {
+      color: #fbbf24;
+      text-decoration: none;
+      margin-top: 15px;
+      display: inline-block;
+      font-weight: 500;
+      transition: all 0.3s ease;
+    }
+
+    .link:hover {
+      color: var(--primary);
+      text-decoration: underline;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .loader {
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-left: 10px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .password-toggle {
+      position: relative;
+    }
+
+    .password-toggle input {
+      padding-left: 50px;
+    }
+
+    .toggle-icon {
+      position: absolute;
+      left: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      color: #94a3b8;
+      font-size: 1.2em;
+      user-select: none;
+      transition: color 0.3s;
+    }
+
+    .toggle-icon:hover {
+      color: var(--primary);
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 35px 25px;
+      }
+
+      h2 {
+        font-size: 1.5em;
+      }
+
+      .logo {
+        width: 100px;
+        height: 100px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- شاشة تسجيل الدخول -->
+<div id="loginScreen" class="container">
+  <div class="logo-container">
+    <img src="./images/Logo for Alabd with Abstract Icon (1).png" alt="logo" class="logo">
+  </div>
+  <h2>مرحباً بعودتك</h2>
+  <p class="subtitle">سجّل دخولك للوصول إلى لوحة التحكم</p>
+  
+  <form id="loginForm">
+    <div class="form-group">
+      <label for="email">البريد الإلكتروني</label>
+      <input type="email" id="email" placeholder="example@domain.com" required autocomplete="email">
+    </div>
+    
+    <div class="form-group password-toggle">
+      <label for="password">كلمة المرور</label>
+      <input type="password" id="password" placeholder="••••••••" required autocomplete="current-password">
+      <span class="toggle-icon" onclick="togglePassword('password')">👁️</span>
+    </div>
+    
+    <button type="submit" class="btn-primary" id="loginBtn">
+      <span id="loginBtnText">تسجيل الدخول</span>
+      <span id="loginBtnLoader" class="hidden"><span class="loader"></span></span>
+    </button>
+  </form>
+  
+  <div class="status" id="loginStatus"></div>
+
+</div>
+
+<script>
+  // إعداد Supabase
+  const SUPABASE_URL = 'https://nhzbnzcdsebepsmrtona.supabase.co'
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5oemJuemNkc2ViZXBzbXJ0b25hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjM2NjU4MTEsImV4cCI6MjA3OTI0MTgxMX0.wNSf49MpQjCCopByd3zCz4-TJ2EGGABc3-ICEsAPaFo'
+  
+  // إنشاء Supabase client مرة واحدة فقط
+  if (!window.supabaseClient) {
+    window.supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  }
+  var supabase = window.supabaseClient;
+
+  // دالة عرض الرسائل
+  function showStatus(elementId, message, type = 'info') {
+    const el = document.getElementById(elementId)
+    el.textContent = message
+    el.className = `status ${type} show`
+    
+    if (type === 'success' || type === 'error') {
+      setTimeout(() => {
+        el.classList.remove('show')
+      }, type === 'error' ? 6000 : 4000)
+    }
+  }
+
+  // دالة إخفاء الرسائل
+  function hideStatus(elementId) {
+    const el = document.getElementById(elementId)
+    el.classList.remove('show')
+  }
+
+  // دالة تبديل إظهار كلمة المرور
+  function togglePassword(inputId) {
+    const input = document.getElementById(inputId)
+    input.type = input.type === 'password' ? 'text' : 'password'
+  }
+  window.togglePassword = togglePassword
+
+  // تسجيل الدخول
+  document.getElementById('loginForm').onsubmit = async (e) => {
+    e.preventDefault()
+    
+    const email = document.getElementById('email').value.trim()
+    const password = document.getElementById('password').value
+    const loginBtn = document.getElementById('loginBtn')
+    
+    if (!email || !password) {
+      showStatus('loginStatus', 'الرجاء إدخال البريد الإلكتروني وكلمة المرور', 'error')
+      return
+    }
+
+    // تعطيل الزر وعرض التحميل
+    loginBtn.disabled = true
+    document.getElementById('loginBtnText').classList.add('hidden')
+    document.getElementById('loginBtnLoader').classList.remove('hidden')
+    showStatus('loginStatus', 'جاري تسجيل الدخول...', 'info')
+
+    try {
+      const { data, error } = await window.supabaseClient.auth.signInWithPassword({
+        email,
+        password
+      })
+
+      if (error) {
+        let errorMsg = 'حدث خطأ في تسجيل الدخول'
+        
+        if (error.message.includes('Invalid login credentials')) {
+          errorMsg = 'البريد الإلكتروني أو كلمة المرور غير صحيحة'
+        } else if (error.message.includes('Email not confirmed')) {
+          errorMsg = 'البريد الإلكتروني غير مفعّل. تحقق من بريدك الإلكتروني'
+        } else if (error.message.includes('Invalid email')) {
+          errorMsg = 'البريد الإلكتروني غير صحيح'
+        }
+        
+        showStatus('loginStatus', errorMsg, 'error')
+        return
+      }
+
+      if (!data.user) {
+        showStatus('loginStatus', 'فشل تسجيل الدخول. حاول مرة أخرى', 'error')
+        return
+      }
+
+      showStatus('loginStatus', 'تم تسجيل الدخول بنجاح! جاري التحقق من الصلاحيات...', 'success')
+      
+      // التحقق من الصلاحيات والتوجيه
+      await checkUserRoleAndRedirect(data.user)
+
+    } catch (err) {
+      console.error('خطأ:', err)
+      showStatus('loginStatus', 'حدث خطأ غير متوقع. حاول مرة أخرى', 'error')
+    } finally {
+      // إعادة تفعيل الزر
+      loginBtn.disabled = false
+      document.getElementById('loginBtnText').classList.remove('hidden')
+      document.getElementById('loginBtnLoader').classList.add('hidden')
+    }
+  }
+
+  // دالة التحقق من الصلاحيات والتوجيه
+  async function checkUserRoleAndRedirect(user) {
+    try {
+      // البحث في جدول academy_members مع استعلام أكثر مرونة
+      const { data: memberships, error: memberError } = await window.supabaseClient
+        .from('academy_members')
+        .select('academy_id, role, user_id')
+        .eq('user_id', user.id)
+      if (memberError && memberError.code !== 'PGRST116') {
+        console.error('خطأ في الاستعلام:', memberError)
+      }
+
+      // إذا وُجد العضو في أكاديمية
+      if (memberships && memberships.length > 0) {
+        const member = memberships[0]
+        // جلب معلومات الأكاديمية بشكل منفصل
+        const { data: academy, error: acadError } = await window.supabaseClient
+          .from('academies')
+          .select('id, name, slug')
+          .eq('id', member.academy_id)
+          .single()
+        if (acadError) {
+          console.error('خطأ في جلب الأكاديمية:', acadError)
+        }
+
+        // ✅ التحقق من حالة قفل الأكاديمية
+        const { data: academyStatus, error: statusError } = await window.supabaseClient
+          .from('academy_status')
+          .select('is_locked, lock_reason')
+          .eq('academy_id', member.academy_id)
+          .maybeSingle()
+        if (academyStatus && academyStatus.is_locked) {
+          showStatus('loginStatus', `❌ الأكاديمية مغلقة حالياً. السبب: ${academyStatus.lock_reason || 'لم يتم تحديد السبب'}`, 'error')
+          console.error('🚫 محاولة دخول إلى أكاديمية مقفولة:', member.academy_id)
+          return
+        }
+
+        const academyName = academy?.name || 'أكاديمية غير معروفة'
+        const academySlug = academy?.slug || ''
+        
+        // حفظ البيانات
+        localStorage.setItem('user_id', user.id)
+        localStorage.setItem('user_email', user.email)
+        localStorage.setItem('user_role', member.role.toLowerCase())
+        
+        localStorage.setItem('current_academy_id', member.academy_id)
+        localStorage.setItem('current_academy_name', academyName)
+        localStorage.setItem('academy_id', member.academy_id)
+        // ✅ احفظ اسم المستخدم الكامل للاستخدام في حالة فشل البيانات الإضافية
+        if (academy?.created_by_name) {
+          localStorage.setItem('user_name', academy.created_by_name)
+        }
+        if (user.user_metadata?.full_name) {
+          localStorage.setItem('user_name', user.user_metadata.full_name)
+        }
+        
+        // للأولياء: احفظ guardian_id
+        if (member.role.toLowerCase() === 'guardian' || member.role.toLowerCase() === 'parent') {
+          // ✅ البحث بـ email (يعمل بشكل أفضل من user_id الذي قد يكون NULL)
+          let { data: guardianData, error: guardianError } = await window.supabaseClient
+            .from('guardians')
+            .select('id, user_id')
+            .eq('email', user.email)
+            .eq('academy_id', member.academy_id)
+            .single();
+          if (guardianData?.id) {
+            // ✅ وجدنا guardian
+            localStorage.setItem('guardian_id', guardianData.id);
+            // إذا كان user_id NULL، حدّثه
+            if (!guardianData.user_id) {
+              console.warn('⚠️ [SAVING-13b] Updating guardian with user_id...')
+              await window.supabaseClient
+                .from('guardians')
+                .update({ user_id: user.id })
+                .eq('id', guardianData.id);
+            }
+          } else if (guardianError?.code === 'PGRST116') {
+            // ✅ لم نجد guardian - سننشئ واحد تلقائياً
+            const { data: newGuardian, error: createError } = await window.supabaseClient
+              .from('guardians')
+              .insert([
+                {
+                  user_id: user.id,
+                  email: user.email,
+                  academy_id: member.academy_id,
+                  full_name: user.user_metadata?.full_name || 'ولي الأمر',
+                  is_active: true
+                }
+              ])
+              .select('id')
+              .single();
+            
+            if (createError) {
+              console.warn('⚠️ [SAVING-13d] Failed to create guardian:', createError.message)
+            } else if (newGuardian?.id) {
+              localStorage.setItem('guardian_id', newGuardian.id);
+            }
+          } else {
+            console.warn('⚠️ [SAVING-13] Query error:', guardianError?.message);
+          }
+        } else {
+        }
+        
+        if (academySlug) {
+          localStorage.setItem('current_academy_slug', academySlug)
+        }
+        const role = member.role.toLowerCase().trim()
+        const redirectMap = {
+          'admin': 'admin-dashboard.html',
+          'owner': 'admin-dashboard.html',
+          'teacher': 'dashboard-teacher.html',
+          'secretary': 'dashboard-secretary.html',
+          'guardian': 'dashboard-parent.html',
+          'parent': 'dashboard-parent.html',
+          'student': 'student-dashboard.html'
+        }
+
+        const redirectPage = redirectMap[role]
+        
+        // فحص إضافي: التحقق من حالة الأكاديمية قبل التوجيه
+        const { data: finalStatus, error: finalError } = await window.supabaseClient
+          .from('academy_status')
+          .select('is_locked, lock_reason')
+          .eq('academy_id', member.academy_id)
+          .maybeSingle()
+        
+        if (finalStatus && finalStatus.is_locked) {
+          showStatus('loginStatus', `الأكاديمية مقفولة حالياً.\nالسبب: ${finalStatus.lock_reason || 'لم يتم تحديد السبب'}`, 'error')
+          console.error('🚫 محاولة دخول إلى أكاديمية مقفولة:', member.academy_id)
+          
+          // حذف البيانات المحفوظة
+          localStorage.clear()
+          sessionStorage.clear()
+          
+          // تسجيل خروج
+          await window.supabaseClient.auth.signOut()
+          return
+        }
+        
+        // ✅ انتظر قليل جداً للتأكد من أن جميع العمليات انتهت
+        await new Promise(resolve => setTimeout(resolve, 200))
+        if (redirectPage) {
+          showStatus('loginStatus', 
+            `تم تسجيل الدخول بنجاح كـ ${role}! جاري التوجيه...`, 
+            'success'
+          )
+          
+          // ✅ زيادة الـ timeout للتأكد من حفظ جميع البيانات (3 ثواني)
+          setTimeout(() => {
+            window.location.href = redirectPage
+          }, 3000)
+          return
+        } else {
+          console.error('⚠️ دور غير معروف:', role)
+          showStatus('loginStatus', 
+            `دورك في النظام (${member.role}) غير مدعوم حالياً. تواصل مع الدعم`, 
+            'error'
+          )
+          return
+        }
+      }
+
+      // إذا لم يُعثر على عضوية - البحث في profiles
+      const { data: profile, error: profileError } = await window.supabaseClient
+        .from('profiles')
+        .select('id, email, role, full_name')
+        .eq('id', user.id)
+        .single()
+      if (profile && profile.role) {
+        showStatus('loginStatus', 
+          `حسابك موجود لكن غير مرتبط بأكاديمية. تواصل مع مدير الأكاديمية لإضافتك إلى النظام`, 
+          'error'
+        )
+      } else {
+        showStatus('loginStatus', 
+          'عذراً، حسابك غير مرتبط بأي أكاديمية. تواصل مع مدير الأكاديمية لإضافتك', 
+          'error'
+        )
+      }
+      
+      // تسجيل خروج تلقائي
+      await window.supabaseClient.auth.signOut()
+      
+    } catch (err) {
+      console.error('❌ خطأ في التحقق من الصلاحيات:', err)
+      showStatus('loginStatus', 
+        `حدث خطأ في التحقق من صلاحياتك: ${err.message}`, 
+        'error'
+      )
+    }
+  }
+
+  // إنشاء أكاديمية جديدة
+
+  // ============================================================================
+  // Handle Chrome Extension Message Errors
+  // ============================================================================
+  // منع خطأ: "A listener indicated an asynchronous response by returning true, 
+  // but the message channel closed before a response was received"
+  if (typeof chrome !== 'undefined' && chrome.runtime) {
+    try {
+      chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+        // أجب فوراً لمنع timeout
+        try {
+          sendResponse({ received: true });
+        } catch (error) {
+          // قد يكون الـ channel مقفول بالفعل، لا مشكلة
+          console.debug('Message response error (expected):', error.message);
+        }
+        return false; // لا تعيد true
+      });
+    } catch (error) {
+      // قد لا تكون chrome API متاحة في كل المتصفحات
+      console.debug('Chrome runtime not available');
+    }
+  }
+
+</script>
+</body>
+</html>
